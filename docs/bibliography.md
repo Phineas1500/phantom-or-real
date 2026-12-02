@@ -112,8 +112,12 @@ sections; add new sources here FIRST, then cite.
 
 ## F. Task, tooling, and infrastructure
 
-- **InAbHyD / beyond-deduction (upstream v2 paper)** — task generator,
-  scoring conventions, system prompt. [repo]
+- **2509.03345 InAbHyD / beyond-deduction** (Sun & Saparov; v3 2026-08-26
+  retitled "Do Language Models Follow Occam's Razor? An Evaluation of
+  Parsimony in Inductive and Abductive Reasoning"; accepted at EMNLP 2026
+  main) — task generator, scoring conventions, system prompt (we use the
+  upstream v2 conventions). Bib key `inabhyd2025`; cited in §1 and
+  §Dataset. [repo; arXiv record 2026-12-02; UNV]
 - **TransformerLens** — Gemma intervention harness. [repo]
 - **Gemma Scope** — public SAEs for the claim-9 geometry rider. [repo]
 - **INLP (Ravfogel et al.)**; **LEACE (Belrose et al.)** — erasure
