@@ -24,9 +24,22 @@ layers clamped to its no-write value), CLAMP_TOP (U, the top NX_CLAMP_K
 neurons' activations at the written positions clamped to no-write values),
 CLAMP_RAND (U, NX_CLAMP_K seeded random neurons from the same layers).
 
+NX_STAGE=route (rider NX-r): which attention route reads the write. Every
+other position reads the written positions only through their keys (how much
+they are attended) and their values (what is copied from them). Test arms at
+the gold address, NX_K_ARM samples each: U, KEYS_FROZEN (U, with k_proj's
+output at the written positions in NX_ROUTE_LAYERS, default every layer above
+the write, clamped to its no-write value), VALUES_FROZEN (the same for
+v_proj), BOTH_FROZEN (both: the no-write model at every other position, so
+its prefill next-token distribution must equal the no-write one within
+NX_IDENTITY_TOL total variation — raised if not; k_write samples).
+
 Every arm's hooks wrap generate; each hook counts prefill calls and positions
 touched, and a zero is execution-invalid (raised).
-Registered: docs/causal_handle_directions.md item NX."""
+NX_FAKE_MODEL=1 is the hook-plumbing double; NX_FAKE_MODEL=tiny builds
+random-weight real Gemma-3 modules at toy width (the hooks against the real
+attention and cache code, on CPU).
+Registered: docs/causal_handle_directions.md item NX, riders NX-h and NX-r."""
 from __future__ import annotations
 import gzip, json, os, re, sys, time
 import numpy as np
@@ -143,6 +156,7 @@ def main():
     t0 = time.time()
     outdir = os.environ.get("GMN_OUTPUT_DIR", "/tmp")
     stage = os.environ.get("NX_STAGE", "source")
+    assert stage in ("source", "read", "route"), f"unknown NX_STAGE {stage}"
     wx_job = os.environ.get("NX_WX_JOB", "A")
     seed0 = int(os.environ.get("NX_SEED", "20261016"))
     write_layer = int(os.environ.get("NX_WRITE_LAYER", "30"))
@@ -155,9 +169,12 @@ def main():
     clamp_seed = int(os.environ.get("NX_CLAMP_SEED", "20261019"))
     n_nongold = int(os.environ.get("NX_NONGOLD", "3"))
     k_base, k_write = int(os.environ.get("NX_K_BASE", "8")), int(os.environ.get("NX_K_WRITE", "4"))
+    k_arm = int(os.environ.get("NX_K_ARM", str(k_write)))
+    identity_tol = float(os.environ.get("NX_IDENTITY_TOL", "0.01"))
     max_new = int(os.environ.get("NX_MAX_NEW_TOKENS", "32"))
     max_rows = int(os.environ.get("NX_MAX_ROWS", "10000"))
     fake = os.environ.get("NX_FAKE_MODEL") == "1"
+    tiny = os.environ.get("NX_FAKE_MODEL") == "tiny"
 
     pins = json.load(open(os.path.join(APP, os.environ.get("NX_PINS_FILE", "wikihop_wx_pinned.json"))))
     row_ids = pins["jobs"][wx_job]["test_rows"][:max_rows]
@@ -174,6 +191,11 @@ def main():
         from fake_gemma import FakeGemma
         model = FakeGemma(n_layers=int(os.environ.get("NX_FAKE_LAYERS", "40")), d=int(os.environ.get("NX_FAKE_D", "64")),
                           vocab=len(tok), inter=int(os.environ.get("NX_FAKE_INTER", "128")), n_heads=4, head_dim=8)
+    elif tiny:
+        from transformers import Gemma3ForCausalLM, Gemma3TextConfig
+        torch.manual_seed(0)
+        model = Gemma3ForCausalLM(Gemma3TextConfig(vocab_size=len(tok), hidden_size=64, intermediate_size=128, num_attention_heads=4, num_key_value_heads=2,
+                                                   head_dim=16, num_hidden_layers=int(os.environ.get("NX_FAKE_LAYERS", "40")), sliding_window=256))
     else:
         from transformers import AutoModelForCausalLM
         model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="auto", attn_implementation="sdpa")
@@ -198,10 +220,16 @@ def main():
         handles = [mod.register_forward_pre_hook(fn) if kind == "pre" else mod.register_forward_hook(fn) for kind, mod, fn in hooks]
         try:
             with torch.inference_mode():
-                model(input_ids=torch.tensor([ids], device=dev), use_cache=False)
+                return model(input_ids=torch.tensor([ids], device=dev), use_cache=False)
         finally:
             for h in handles:
                 h.remove()
+
+    def next_token_probs(ids, hooks=()):
+        out = run(ids, hooks)
+        with torch.inference_mode():
+            logits = out.logits[0, -1] if hasattr(out, "logits") else out[0, -1] @ model.emb.weight.T
+            return torch.softmax(logits.float(), -1).cpu()
 
     def generate(ids, k, seed, hooks=()):
         handles = [mod.register_forward_pre_hook(fn) if kind == "pre" else mod.register_forward_hook(fn) for kind, mod, fn in hooks]
@@ -300,6 +328,7 @@ def main():
     summary = {"transformers": transformers.__version__, "torch": torch.__version__, "stage": stage, "wx_job": wx_job, "seed": seed0, "write_layer": write_layer, "rung": rung, "frozen": frozen,
                "donor_rows": donor_rows_used, "model_dims": {"d": d_model, "inter": n_inter, "heads": n_heads, "head_dim": head_dim}}
     u_write = (u * rung * N)
+    arm_k = {}
 
     if stage == "source":
         # projections of each unit's donor-mean contribution onto u
@@ -427,7 +456,7 @@ def main():
         if os.environ.get("NX_ARMS"):
             arm_names = [a for a in os.environ["NX_ARMS"].split(",") if a]
             assert all(a in arm_vecs for a in arm_names), f"unknown arm in NX_ARMS: {arm_names}"
-    else:
+    elif stage == "read":
         # ---- read stage: rank downstream neurons at the written positions on donors ----
         acc_r = {L: torch.zeros(n_inter, dtype=torch.float64, device=dev) for L in read_layers}
         npos_r = 0
@@ -461,6 +490,20 @@ def main():
                                    "clamp_top": [list(x) for x in top], "clamp_rand": [list(x) for x in rnd],
                                    "top_share_of_score": float(flat_r[order_r[:clamp_k]].sum() / flat_r.sum())}
         arm_names = ["U", "FREEZE_MLP", "CLAMP_TOP", "CLAMP_RAND"]
+        nongold_arms = set()
+    else:
+        # ---- route stage: the written positions' keys and / or values above the write, held at no-write ----
+        route_layers = int_list(os.environ.get("NX_ROUTE_LAYERS", f"{write_layer + 1}-{len(layers) - 1}"))
+        route_rows = []
+
+        def route_hooks(arm, pos, kv0):
+            hs = [("fwd", layers[write_layer], ResidualAdd(u_write, pos))]
+            for n, frozen_in in (("k", ("KEYS_FROZEN", "BOTH_FROZEN")), ("v", ("VALUES_FROZEN", "BOTH_FROZEN"))):
+                if arm in frozen_in:
+                    hs += [("fwd", getattr(layers[L].self_attn, n + "_proj"), OutputClamp(kv0[(n, L)], pos)) for L in route_layers]
+            return hs
+        arm_names = ["U", "KEYS_FROZEN", "VALUES_FROZEN", "BOTH_FROZEN"]
+        arm_k = {"BOTH_FROZEN": k_write}
         nongold_arms = set()
 
     # ---- test rows ----
@@ -502,6 +545,12 @@ def main():
         if stage == "read":
             st0 = {}
             run(ids_s, capture_hooks(st0, gpos, read_layers) + [("fwd", layers[L].mlp, (lambda L: (lambda _m, _i, out: st0.__setitem__(("m", L), out[0, gpos].detach())))(L)) for L in read_layers])
+        if stage == "route":
+            kv0 = {}
+            p0 = next_token_probs(ids_s, [("fwd", getattr(layers[L].self_attn, n + "_proj"), (lambda key: (lambda _m, _i, out: kv0.__setitem__(key, out[0, gpos].detach().clone())))((n, L)))
+                                           for L in route_layers for n in "kv"])
+            gold_first = sorted({tok(g, add_special_tokens=False)["input_ids"][0] for g in (gold, gold[:1].upper() + gold[1:])})
+            tele = {"id": rid, "tv": {}, "p_gold_first": {"baseline": float(p0[gold_first].sum())}}
 
         for ai, arm in enumerate(arm_names):
             targets = [gold] + (nongold if arm in nongold_arms else [])
@@ -509,6 +558,13 @@ def main():
                 pos = cands_pos[cand]
                 if stage == "source":
                     hooks = hooks_for(arm, pos)
+                elif stage == "route":
+                    hooks = route_hooks(arm, pos, kv0)
+                    p = next_token_probs(ids_s, route_hooks(arm, pos, kv0))
+                    tele["tv"][arm] = float(0.5 * (p - p0).abs().sum())
+                    tele["p_gold_first"][arm] = float(p[gold_first].sum())
+                    if arm == "BOTH_FROZEN" and tele["tv"][arm] > identity_tol:
+                        raise RuntimeError(f"{rid}: BOTH_FROZEN moved the prefill distribution by TV {tele['tv'][arm]:.4f} — a route is not clamped, execution-invalid")
                 else:
                     hooks = [("fwd", layers[write_layer], ResidualAdd(u_write, pos))]
                     if arm == "FREEZE_MLP":
@@ -520,11 +576,19 @@ def main():
                             if js:
                                 stored = st0[("a", L)][:, js]
                                 hooks.append(("pre", layers[L].mlp.down_proj, NeuronClamp(torch.tensor(js), stored, pos)))
-                outs = generate(ids_s, k_write, row_seed + 1000 + ai * 100 + ci * 10, hooks)
+                k_this = arm_k.get(arm, k_arm)
+                outs = []
+                for c0 in range(0, k_this, k_write):
+                    outs += generate(ids_s, min(k_write, k_this - c0), row_seed + 1000 + ai * 100 + ci * 10 + c0, hooks)
                 emit(arm, cand, outs, [h for _, _, h in hooks])
+        if stage == "route":
+            route_rows.append(tele)
         fout.flush()
-        print(f"row {ri+1}/{len(row_ids)} {rid}: {len(cands_pos)} cands, {len(ids_s)} tokens, gold pos {len(gpos)} ({time.time()-t0:.0f}s)", flush=True)
+        print(f"row {ri+1}/{len(row_ids)} {rid}: {len(cands_pos)} cands, {len(ids_s)} tokens, gold pos {len(gpos)} ({time.time()-t0:.0f}s)"
+              + (f" tv {' '.join(f'{a}={v:.3f}' for a, v in tele['tv'].items())}" if stage == "route" else ""), flush=True)
     fout.close()
+    if stage == "route":
+        summary["route"] = {"layers": route_layers, "identity_tol": identity_tol, "k_arm": k_arm, "rows": route_rows}
     summary["audit"] = audit
     summary["n_rows"] = len(row_ids)
     summary["seconds"] = round(time.time() - t0)

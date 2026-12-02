@@ -5,7 +5,10 @@ dP >= +0.18 with CI > 0 AND NEURON_64 - RANDOM_64 (draws pooled per row)
 row-paired CI > 0. Stage 3: FREEZE_MLP gate (retains >= half of U's repair
 -> QK-DIRECT); 44th = U - CLAMP_TOP >= 0.5 x (U - baseline) AND
 CLAMP_RAND - CLAMP_TOP row-paired CI > 0. Delivery audit; decomposition
-descriptives from the job summaries."""
+descriptives from the job summaries. Rider NX-r (--route): per row,
+(arm - baseline) - 0.5 x (U - baseline); 47th = KEYS_FROZEN's CI < 0
+(the keys are needed), 48th = VALUES_FROZEN's CI > 0 (routing suffices);
+the two CIs name the route; void if U does not reproduce."""
 from __future__ import annotations
 import argparse, json, sys
 from collections import defaultdict
@@ -49,6 +52,31 @@ def paired(a, b):
     rows = sorted(set(a) & set(b))
     d = [a[i] - b[i] for i in rows]
     return {"n": len(rows), "mean": float(np.mean(d)), "ci": boot_ci(d)}
+
+
+def route_read(gold, base, arms, summaries):
+    """Rider NX-r: each frozen arm against half of U's in-job repair, row-paired."""
+    rows = sorted(set(gold["U"]) & set(base))
+    u = {i: gold["U"][i] - base[i] for i in rows}
+
+    def vs_half(arm):
+        d = [gold[arm][i] - base[i] - 0.5 * u[i] for i in rows]
+        return {"mean": float(np.mean(d)), "ci": boot_ci(d), "retained_fraction": arms[arm]["dP"] / arms["U"]["dP"] if arms["U"]["dP"] else None}
+    kf, vf = vs_half("KEYS_FROZEN"), vs_half("VALUES_FROZEN")
+    k_needed, k_spare = kf["ci"][1] < 0, kf["ci"][0] > 0
+    v_needed, v_spare = vf["ci"][1] < 0, vf["ci"][0] > 0
+    route = {(True, False, False, True): "ROUTING", (False, True, True, False): "CONTENT",
+             (True, False, True, False): "CONJUNCTIVE", (False, True, False, True): "REDUNDANT"}.get((k_needed, k_spare, v_needed, v_spare), "MIXED")
+    tele = [r for s in summaries for r in json.loads(s.read_text()).get("route", {}).get("rows", [])]
+    conds = sorted({a for r in tele for a in r["p_gold_first"]})
+    return {"n": len(rows), "keys_frozen_vs_half_u": kf, "values_frozen_vs_half_u": vf,
+            "u_minus_keys_frozen": paired(gold["U"], gold["KEYS_FROZEN"]), "u_minus_values_frozen": paired(gold["U"], gold["VALUES_FROZEN"]),
+            "keys_frozen_minus_values_frozen": paired(gold["KEYS_FROZEN"], gold["VALUES_FROZEN"]),
+            "prediction_47": {"pass": bool(k_needed), "reversed": bool(k_spare)}, "prediction_48": {"pass": bool(v_spare), "reversed": bool(v_needed)},
+            "route": route,
+            "prefill": {"n_rows": len(tele), "max_both_frozen_tv": max((r["tv"]["BOTH_FROZEN"] for r in tele), default=None),
+                        "mean_tv_vs_no_write": {a: float(np.mean([r["tv"][a] for r in tele])) for a in sorted({a for r in tele for a in r["tv"]})},
+                        "mean_p_gold_first": {a: float(np.mean([r["p_gold_first"][a] for r in tele])) for a in conds}}}
 
 
 def emit_neurons(source_npz, summaries, path, n=32, seed=20261020, n_inter=21504, rand_layers=37):
@@ -112,6 +140,7 @@ def main() -> int:
     p.add_argument("--read", type=Path, nargs="*", default=[])
     p.add_argument("--summaries", type=Path, nargs="*", default=[])
     p.add_argument("--rider", type=Path, nargs="*", default=[], help="rider NX-h records (HEAD_8, RANDOM_HEAD_8_*, NEURON_64_L30)")
+    p.add_argument("--route", type=Path, nargs="*", default=[], help="rider NX-r records (U, KEYS_FROZEN, VALUES_FROZEN, BOTH_FROZEN)")
     p.add_argument("--out", type=Path, default=Path("docs/nx_gates.json"))
     p.add_argument("--emit-neurons", type=Path, help="write the stage-4 neuron list (needs --source-npz and --summaries) and exit")
     p.add_argument("--source-npz", type=Path, nargs="*", default=[])
@@ -185,6 +214,18 @@ def main() -> int:
         p46 = h8["dP"] >= 0.18 and h8["dP_ci"][0] > 0 and vs_rand["ci"][0] > 0
         out["rider_h"] = {"audit": audit, "arms": arms, "head8_minus_random_head8": vs_rand, "prediction_46": {"pass": bool(p46), "bar_dP": 0.18}}
         verdict.append("FEW-HEADS-SUFFICE" if p46 else "HEADS-NOT-SUFFICIENT")
+        if not audit["valid"]:
+            verdict[-1] += " (EXECUTION-INVALID)"
+    if args.route:
+        gold, _, base, audit = load(args.route)
+        arms = arm_table(gold, {}, base)
+        out["rider_r"] = {"audit": audit, "arms": arms, **route_read(gold, base, arms, args.summaries)}
+        out["rider_r"]["u_reproduced"] = arms["U"]["dP_ci"][0] > 0
+        if not out["rider_r"]["u_reproduced"]:
+            out["rider_r"]["prediction_47"] = out["rider_r"]["prediction_48"] = {"pass": False, "reversed": False}
+            verdict.append("U-NOT-REPRODUCED (rider NX-r void)")
+        else:
+            verdict.append(out["rider_r"]["route"])
         if not audit["valid"]:
             verdict[-1] += " (EXECUTION-INVALID)"
     if args.explanations and args.scored:

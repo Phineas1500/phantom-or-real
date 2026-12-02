@@ -5839,3 +5839,96 @@ essay's neuron-first picture holds for neurons in general and misses
 the lever: the clean unit is the head. Tally: 46 predictions, 29
 confirmed, 15 not, 1 intermediate, 1 not read (44th, gated out); NX ≈ $3.2 over 8 jobs (program ≈
 $211 / 181 jobs). Summary docs/nx_summary.md.
+
+### Rider NX-r — keys or values: which attention route reads the write (registered 2026-12-02 21:01 UTC, before any rider data)
+
+**Motivation.** WT measured that the write raises the final prompt
+token's attention to the written span (×8 at L32) and that the rise
+predicts adoption; WV showed flipped and random vectors do neither; NX
+stage 3 showed the span MLPs above the write are not in between
+(FREEZE_MLP retains 104%). None of these shows that the attention rise
+causes the repair. Every other position reads the written positions only
+through their keys (how much they are attended) and their values (what
+is copied from them), so the write could work by making the candidate's
+tokens more attended, by changing what is copied when they are attended,
+or both. Cheng, Wiegreffe & Manocha (arXiv 2604.08524) find refusal
+steering acts mainly through the OV circuit: freezing all attention
+scores costs 8.83%. Named as action item 5 of
+docs/litsweep_2026-12-02.md.
+
+**Frame (frozen).** As NX: Gemma-3-27B bf16, the 59 WX rows cross-fit
+(pins docs/wikihop_wx_pinned.json; A/B), u and N fitted in-job from the
+donors, the write at L30 × 2× at the gold candidate's whole-word
+mentions in the std prompt, temperature 0.7, normalized exact match,
+NX_SEED 20261016. Changes from NX: k = 8 samples per arm (two seeded
+chunks of 4; baseline k = 8 as before); Scholar 2 × A40 (one J node,
+device_map auto) under transformers 5.5.4 / torch 2.10.0 (NX ran on
+H100 under 5.20.0 / 2.11.0), so U and the baseline are re-run in-job
+and every contrast is in-job.
+
+**Arms (gold address).** U — the WX write. KEYS_FROZEN — the U write,
+with k_proj's output at the written positions in every layer above the
+write (L31–L61) clamped to its no-write value (one no-write forward per
+row). VALUES_FROZEN — the same for v_proj. BOTH_FROZEN — both clamps
+(k = 4).
+
+**Exactness and gates.** With both clamped, no other position can read
+the write at any layer, so BOTH_FROZEN is the no-write model at every
+unwritten position. Identity gate (execution validity, raised in-job):
+on every row the prefill next-token distribution under BOTH_FROZEN is
+within total variation 0.01 of the no-write distribution. Delivery as
+NX: every hook counts prefill calls inside generate and a zero is
+execution-invalid; the telemetry forward uses its own hook objects. The
+rider is void if U's in-job repair does not reproduce (dP CI lower
+bound ≤ 0).
+
+**Scope of the clamp.** KEYS_FROZEN holds fixed how attractive the
+written positions are; it does not freeze every attention pattern.
+Queries at later positions can still change once steered values have
+been copied into them, and that second-order rerouting sits on the
+values side. The full pattern freeze of 2604.08524 is not run.
+
+**47th registered prediction — KEYS-NEEDED.** KEYS_FROZEN retains less
+than half of U's in-job repair: per row, (KEYS_FROZEN − baseline) −
+0.5 × (U − baseline), row-cluster bootstrap CI < 0. Reversed
+(KEYS-SPARE) if the CI is > 0; otherwise undetermined and counted not
+confirmed.
+
+**48th registered prediction — ROUTING-SUFFICES.** VALUES_FROZEN retains
+at least half of U's in-job repair: the same contrast for VALUES_FROZEN
+with CI > 0. Reversed (VALUES-NEEDED) if the CI is < 0; otherwise
+undetermined and counted not confirmed.
+
+**Joint verdict (pre-named).** ROUTING (keys needed, values spare): the
+write works by making the candidate's tokens more attended, and what is
+copied is their unsteered content; the mechanism sentence in the paper
+and the explainer stands as causal. CONTENT (keys spare, values
+needed): the write is OV-carried, as in refusal steering; WT's attention
+rise is a correlate and the sentence is softened. CONJUNCTIVE (both
+needed). REDUNDANT (both spare: either route carries it). MIXED
+otherwise, point estimates reported.
+
+**Descriptive.** Retained fractions; U − KEYS_FROZEN, U − VALUES_FROZEN
+and KEYS_FROZEN − VALUES_FROZEN row-paired; BOTH_FROZEN's sampled dP;
+per arm, the prefill total variation from the no-write distribution and
+P(first token of the gold answer; lower- and upper-case initial
+summed).
+
+**Pre-named follow-up.** If KEYS_FROZEN retains at least half of U's
+repair (point estimate), an attention read under KEYS_FROZEN (WT
+protocol) is run before the mechanism is interpreted, to tell copying
+at no-write attention from second-order rerouting.
+
+**Compute and tooling.** 2 Scholar jobs (A/B), ≤ 2.5 h each, $0;
+fallback if the A40 queue does not start them: the same context on
+givemeanode H100 (≈ $1). NX_STAGE=route in scripts/nx_neuron_job.py;
+scripts/nx_route_scholar.sbatch; reader scripts/nx_gates.py --route.
+The fake model's attention now reads the prefix through q / k / v
+projections; NX_FAKE_MODEL=tiny runs the job on random-weight real
+Gemma-3 modules at toy width.
+[Dry runs before the registration commit: fake model (3 rows) and tiny
+real Gemma-3 under transformers 5.5.4 (2 rows, real generate and KV
+cache): delivery 0 invalid; BOTH_FROZEN's prefill TV is exactly 0.0 on
+every row while U's is > 0 and each single clamp's lies between; the
+source and read stages re-run on the modified fake; the reader's five
+verdict branches checked on synthetic records.]

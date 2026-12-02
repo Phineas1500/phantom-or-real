@@ -39,19 +39,24 @@ class FakeMLP(nn.Module):
 
 
 class FakeAttn(nn.Module):
-    """Mixes each position with the running mean of the prefix, so a write
-    upstream reaches later positions as attention would."""
+    """Causal attention over the prefix: a position is read by the others only
+    through k_proj (how much it is attended) and v_proj (what is copied), so a
+    write upstream reaches later positions as it does in the real model."""
 
     def __init__(self, d, n_heads, head_dim):
         super().__init__()
         self.head_dim = head_dim
+        self.q_proj = nn.Linear(d, n_heads * head_dim, bias=False)
+        self.k_proj = nn.Linear(d, n_heads * head_dim, bias=False)
         self.v_proj = nn.Linear(d, n_heads * head_dim, bias=False)
         self.o_proj = nn.Linear(n_heads * head_dim, d, bias=False)
 
     def forward(self, x):
-        v = self.v_proj(x)
-        v = torch.cumsum(v, dim=1) / torch.arange(1, v.shape[1] + 1, device=v.device).view(1, -1, 1)
-        return self.o_proj(v), None
+        q, k, v = self.q_proj(x), self.k_proj(x), self.v_proj(x)
+        T = x.shape[1]
+        att = q @ k.transpose(1, 2) / k.shape[-1] ** 0.5
+        att = att.masked_fill(torch.triu(torch.ones(T, T, dtype=torch.bool, device=x.device), 1), float("-inf"))
+        return self.o_proj(torch.softmax(att, -1) @ v), None
 
 
 class AnatomicalLayer(nn.Module):
