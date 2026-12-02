@@ -5932,3 +5932,11 @@ cache): delivery 0 invalid; BOTH_FROZEN's prefill TV is exactly 0.0 on
 every row while U's is > 0 and each single clamp's lies between; the
 source and read stages re-run on the modified fake; the reader's five
 verdict branches checked on synthetic records.]
+[NX-r launched after registration commit c9967fa, 2026-12-02 21:02 UTC:
+Scholar jobs A 497996 / B 497997 (-A scholar -p gpu, constraint J,
+2 × A40, 2.5 h limit). Context built from the committed files
+(nxr_ctx.tar.zst sha256 78b6d711…dbfcdbb; nx_job.py, the prompt module,
+the fake model and the pins byte-identical to c9967fa). The sbatch
+header was corrected after the registration commit, account gpu →
+scholar plus an explicit partition, which Scholar now requires; the job
+context is unchanged.]
