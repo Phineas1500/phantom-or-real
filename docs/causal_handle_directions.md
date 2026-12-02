@@ -5940,3 +5940,44 @@ the fake model and the pins byte-identical to c9967fa). The sbatch
 header was corrected after the registration commit, account gpu →
 scholar plus an explicit partition, which Scholar now requires; the job
 context is unchanged.]
+
+**NX-r LANDED 2026-12-02 22:56 UTC (Scholar A job 497996, 31 min; B job
+497997, 27 min; scholar-j002, 2 × A40; $0).** Delivery 1,652 / 1,652.
+Identity gate: BOTH_FROZEN's prefill TV from the no-write distribution
+is 0.000 on all 59 rows. u as NX (|mean δ| 1542.7 / 1522.7, N 3298 /
+3222). Baseline 0.017. **U 0.364: +0.347 [+0.227, +0.475]** (NX +0.356,
+WX 0.377 — reproduced on Scholar under transformers 5.5.4).
+**KEYS_FROZEN 0.023: +0.006 [0.000, +0.019]**, 1.8% of U retained;
+against half of U −0.167 [−0.229, −0.108] → **47th CONFIRMED:
+KEYS-NEEDED.** **VALUES_FROZEN 0.053: +0.036 [−0.025, +0.102]**, 10.4%
+retained; against half of U −0.138 [−0.210, −0.071] → **48th NOT
+CONFIRMED, reversed: VALUES-NEEDED.** BOTH_FROZEN +0.004 [0.000,
++0.013]. **Joint verdict: CONJUNCTIVE** — the write is read through the
+written positions' keys and values together; neither route alone
+carries more than a tenth of the repair. Descriptive: U − KEYS_FROZEN
++0.341 [+0.222, +0.466]; U − VALUES_FROZEN +0.311 [+0.201, +0.432];
+KEYS_FROZEN − VALUES_FROZEN −0.030 [−0.097, +0.034]. Prefill TV from
+no-write: U 0.409, VALUES_FROZEN 0.198, KEYS_FROZEN 0.048; P(gold first
+token) baseline 0.123, U 0.460, VALUES_FROZEN 0.204, KEYS_FROZEN 0.126.
+The pre-named follow-up (attention read under KEYS_FROZEN) is not
+triggered. Post hoc: on the 21 rows the write repairs (U ≥ 4 / 8 from
+0 / 8) the gold rate is U 0.994, VALUES_FROZEN 0.149, KEYS_FROZEN 0.018;
+samples that repeat one of the row's baseline answers: KEYS_FROZEN 96.0%
+(BOTH_FROZEN 96.2%), VALUES_FROZEN 83.5%, U 59.3% — with the keys held,
+the model answers as if nothing had been written; with the values held,
+11% of answers change to something that is neither.
+**Reading.** A head's output is Σ a·v over the positions it attends.
+The write changes both a (through the keys) and v (through the values)
+at the candidate's tokens. Changed content at unchanged attention does
+nothing, because the failing model barely attends to those tokens; more
+attention on unchanged content does a tenth. The repair is the product:
+heads look more at tokens that now say something else. So WT's
+attention rise is causally necessary and not sufficient — neither pure
+routing nor the OV-carried pattern of refusal steering (2604.08524,
+where freezing every attention score costs 8.83%; here holding only
+the candidate's keys removes 98%). The mechanism sentence becomes: the
+write redirects attention to the candidate and changes what is copied
+from it, and it needs both. Reader docs/nx_gates.json (rider_r; the
+earlier NX sections regenerate unchanged). Tally: **48
+predictions, 30 confirmed, 16 not, 1 intermediate, 1 not read**; program
+≈ $211 / 181 H100 jobs + 2 Scholar jobs.

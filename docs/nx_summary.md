@@ -1,4 +1,4 @@
-# Item NX (+ rider NX-h) — is the WikiHop lever a few legible neurons? (2026-10-15)
+# Item NX (+ riders NX-h, NX-r) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02)
 
 Prompted by Cammarata, "Neural Networks Are Already Clean" (Goodfire,
 2026-10-15): most MLP neurons have one job, so a mechanism should be
@@ -17,6 +17,8 @@ Gemma-3-27B; the 59 WX rows, cross-fit; 8 H100 jobs, ≈ $3.2.
 | 44th | clamping the top 64 downstream neurons removes the repair | not read — gate **QK-DIRECT**: freezing every span MLP in L31–36 keeps 104% |
 | 45th | the source neurons are legible (win ≥ 0.75, > random) | **NOT, reversed** — 3/32 vs random 20/32 |
 | 46th (rider) | the top 8 heads' write repairs ≥ +0.18 and beats 8 random heads | **CONFIRMED** — +0.479 [+0.360, +0.597]; random +0.03 |
+| 47th (rider NX-r) | with the candidate's keys held at no-write values, less than half of the repair remains | **CONFIRMED** — +0.006 vs U +0.347 (KEYS-NEEDED) |
+| 48th (rider NX-r) | with the candidate's values held, at least half remains | **NOT, reversed** — +0.036 (VALUES-NEEDED); joint verdict CONJUNCTIVE |
 
 ## Where u comes from (stage 1, exact decomposition; reconstruction 0.985 / 1.010)
 The hinted run's change at the gold mentions, projected on u, is written
@@ -50,6 +52,28 @@ in L31–L36 to its no-write value leaves the repair intact (+0.369 vs
 WT's routing showed), with no span-MLP step. Clamping the top / random
 64 span neurons: +0.373 / +0.360.
 
+## Keys or values (rider NX-r, 2026-12-02; Scholar 2 × A40, k = 8)
+Every other position reads the written positions only through their keys
+(how much they are attended) and their values (what is copied). Each was
+held at its no-write value in L31–L61, with the U write in place.
+Registered after arXiv 2604.08524 found refusal steering OV-carried.
+
+| arm | gold rate | dP vs baseline 0.017 | share of U retained |
+|---|---|---|---|
+| U (the write) | 0.364 | **+0.347 [+0.227, +0.475]** | — |
+| KEYS_FROZEN | 0.023 | **+0.006 [0.000, +0.019]** | 1.8% |
+| VALUES_FROZEN | 0.053 | **+0.036 [−0.025, +0.102]** | 10.4% |
+| BOTH_FROZEN (the no-write model; prefill TV 0.000 on 59 / 59 rows) | 0.021 | +0.004 [0.000, +0.013] | — |
+
+47th CONFIRMED (KEYS-NEEDED: −0.167 [−0.229, −0.108] against half of U);
+48th NOT, reversed (VALUES-NEEDED: −0.138 [−0.210, −0.071]). Verdict
+CONJUNCTIVE. With the keys held the model answers as if nothing had been
+written (96% of samples repeat a baseline answer, as under BOTH_FROZEN);
+with the values held, attention moves and 11% of answers change, mostly
+not to gold. A head's output is Σ a·v: changed content at unchanged
+attention does nothing, more attention on unchanged content does a
+tenth, and the repair is the product.
+
 ## Legibility (stage 4, the essay's test)
 Top-20 contexts over 2,800 texts (WF documents + 2,000 fineweb docs);
 gpt-5.4-mini explains, a separate call writes 10 positives / 10 near
@@ -69,8 +93,9 @@ their firing.
 
 ## Reading
 On this mechanism the clean unit is the attention head, not the neuron:
-eight heads write the direction, attention reads it, and the MLPs push
-against it on net. The essay's legibility claim reproduces on random
+eight heads write the direction, attention reads it through the
+candidate's keys and values together (NX-r), and the MLPs push against
+it on net. The essay's legibility claim reproduces on random
 neurons (0.63 here vs its ≈ 0.90, with a stricter protocol: separate
 explainer and tester calls), but the neurons that align with the lever
 are the illegible ones — a selection effect worth stating against

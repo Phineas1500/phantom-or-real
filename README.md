@@ -8,12 +8,12 @@ behavioral/probing pipeline on depth-controlled ontology-reasoning tasks
 (InAbHyD; see `docs/BEHAVIORAL_DATA_PLAN.md`), grew into a pre-registered
 causal program on those tasks (34 verdicts, closed 2026-08-19), and then
 took the repair loop to natural text: WikiHop, HotpotQA, SQuAD,
-knowledge-conflict frames, and long table documents (46 registered
-directional predictions: 29 confirmed, 15 not, 1 intermediate, 1 not
-read; ≈ $211 / 181 H100 jobs).
+knowledge-conflict frames, and long table documents (48 registered
+directional predictions: 30 confirmed, 16 not, 1 intermediate, 1 not
+read; ≈ $211 / 181 H100 jobs plus 2 Scholar jobs).
 
-**Status (2026-10-30): all experiments are closed. The current milestone
-is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
+**Status (2026-12-02): all experiments are closed (last: rider NX-r, the
+keys-or-values freeze test). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
 (through 2026-08-19); the natural-text, table, and neuron-decomposition
 results are not yet folded in.
 
@@ -30,8 +30,8 @@ cost, while repair flows through a low-rank channel at concept-mention
 tokens that the readout does not occupy — gauge and lever, anatomically
 separated. On natural text the lever survives as a single frozen
 "attend to this" direction whose target is set by where it is written,
-written by a handful of attention heads and read by attention; what does
-not survive is blind deployment, because knowing which answers are wrong
+written by a handful of attention heads and read by attention through
+the candidate's keys and values together; what does not survive is blind deployment, because knowing which answers are wrong
 (and where to write) is the bottleneck.
 
 ## Headline findings (all pre-registered, row-cluster bootstrap CIs)
@@ -103,7 +103,7 @@ position in Qwen, by subspace in Gemma.
   fixable failures (BM25 23%), but steering at their picks leaves answers
   unchanged, and the model's own pick names gold 15/90.
 
-### Part 4 — neuron decomposition (NX, 2026-10-15)
+### Part 4 — who writes the lever and how it is read (NX, 2026-10-15; rider NX-r, 2026-12-02)
 
 - The hint delta at the address is written by **8 attention heads**
   (L23–29, same set in both shards); writing only their contribution
@@ -112,6 +112,12 @@ position in Qwen, by subspace in Gemma.
   attention, QK-direct). Aligned neurons are *less* legible than random
   ones on the explanation test (3/32 vs 20/32). Prompted by Goodfire's
   "Neural Networks Are Already Clean".
+- **How it is read (NX-r)**: with the candidate's keys held at their
+  no-write values above L30 the repair is +0.006, with its values held
+  +0.036, against the write's +0.347 (both held is exactly the no-write
+  model). The write needs the attention shift and the changed content
+  together (CONJUNCTIVE; 47th confirmed, 48th reversed), unlike refusal
+  steering, which is OV-carried (arXiv 2604.08524).
 
 ## Where to look
 
@@ -174,8 +180,8 @@ python -m src.generate_examples --counts full
 ## What's next
 
 1. **The paper**: fold Parts 2–4 into `paper/gauge_not_lever.tex` and add
-   related work published since August (arXiv 2605.05715, 2609.36138,
-   2610.20067, PatchBench).
+   related work published since August (`docs/litsweep_2026-12-02.md`
+   lists the must-cites and the action items).
 2. Optional runs: whether Qwen also writes its lever with a few heads
    (NX port); the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
    `docs/qwen38_gauge_summary.md`).

@@ -1413,11 +1413,80 @@
 </section>
 
 <section>
+  <div class="kicker">Part 15 · How is the lever read? (rider NX-r, 2026-12-02)</div>
+  <h2>It needs the attention shift and the changed content — neither alone</h2>
+  <div class="card">
+    <p>WT showed the write raises attention to the candidate (×8 at L32) and NX showed no MLP sits in between, but neither showed the
+    attention rise <i>causes</i> the repair; for refusal steering it does not (arXiv 2604.08524: freezing every attention score costs 9%).
+    Every other position can read the written tokens only through their <b>keys</b> (how much they are attended) and their <b>values</b>
+    (what is copied from them). NX-r held each at its no-write value in every layer above the write (L31–61), with the frozen write in
+    place. Same 59 rows and vector as NX, cross-fit; two Scholar A40 jobs, $0.</p>
+    <figure>
+        <svg viewBox="0 0 700 180" width="100%" role="img" aria-label="Repair when the candidate's keys or values are held at no-write values">
+        <line x1="282.3" y1="20" x2="282.3" y2="145" stroke="#e3e9f1"/>
+        <text x="282.3" y="162" font-size="11" text-anchor="middle" fill="#5b6b7f">0</text>
+        <line x1="411.6" y1="20" x2="411.6" y2="145" stroke="#e3e9f1"/>
+        <text x="411.6" y="162" font-size="11" text-anchor="middle" fill="#5b6b7f">+0.2</text>
+        <line x1="540.8" y1="20" x2="540.8" y2="145" stroke="#e3e9f1"/>
+        <text x="540.8" y="162" font-size="11" text-anchor="middle" fill="#5b6b7f">+0.4</text>
+        <line x1="670.0" y1="20" x2="670.0" y2="145" stroke="#e3e9f1"/>
+        <text x="670.0" y="162" font-size="11" text-anchor="middle" fill="#5b6b7f">+0.6</text>
+        <text x="242" y="41" font-size="12" text-anchor="end" fill="#1a2433">the write (u at L30 × 2×)</text>
+        <rect x="282.3" y="30" width="224.2" height="16" fill="var(--blue)" opacity="0.85"/>
+        <line x1="429.0" y1="38" x2="589.3" y2="38" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="595.3" y="42" font-size="11.5" fill="#1a2433">+0.347</text>
+        <text x="242" y="71" font-size="12" text-anchor="end" fill="#1a2433">write, candidate's keys held</text>
+        <rect x="282.3" y="60" width="3.9" height="16" fill="var(--red)" opacity="0.85"/>
+        <line x1="282.3" y1="68" x2="294.6" y2="68" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="300.6" y="72" font-size="11.5" fill="#1a2433">+0.006</text>
+        <text x="242" y="101" font-size="12" text-anchor="end" fill="#1a2433">write, candidate's values held</text>
+        <rect x="282.3" y="90" width="23.3" height="16" fill="var(--red)" opacity="0.85"/>
+        <line x1="266.1" y1="98" x2="348.2" y2="98" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="354.2" y="102" font-size="11.5" fill="#1a2433">+0.036</text>
+        <text x="242" y="131" font-size="12" text-anchor="end" fill="#1a2433">write, both held (the no-write model)</text>
+        <rect x="282.3" y="120" width="2.6" height="16" fill="var(--gray)" opacity="0.85"/>
+        <line x1="282.3" y1="128" x2="290.7" y2="128" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="296.7" y="132" font-size="11.5" fill="#1a2433">+0.004</text>
+        <line x1="282.3" y1="20" x2="282.3" y2="145" stroke="#1a2433"/>
+        <text x="460.0" y="178" font-size="11.5" text-anchor="middle" fill="#5b6b7f">gold-rate gain over baseline (0.017), 59 WikiHop failures, 8 samples per arm, 95% CI</text>
+        </svg>
+      <figcaption>With both held, no other position can read the write, so that arm is the no-write model exactly: its next-token
+      distribution matched the no-write one on 59 / 59 rows (total variation 0.000), which checks that the two clamps cover every route.
+      With the keys held, 96% of samples repeat one of the row's baseline answers, the same as with both held.</figcaption>
+    </figure>
+    <table style="margin-top:10px">
+      <tr><th>prediction</th><th>result</th><th>verdict</th></tr>
+      <tr><td>47th — with the candidate's keys held, less than half of the repair remains</td><td class="num">+0.006 of +0.347 (1.8%); −0.167 [−0.229, −0.108] against half</td><td class="good">CONFIRMED · KEYS-NEEDED</td></tr>
+      <tr><td>48th — with the candidate's values held, at least half remains (routing alone suffices)</td><td class="num">+0.036 (10.4%); −0.138 [−0.210, −0.071] against half</td><td class="bad">NOT, reversed · VALUES-NEEDED</td></tr>
+    </table>
+  </div>
+  <div class="verdict">
+    <b>Reading: CONJUNCTIVE.</b> A head's output is Σ a·v over the tokens it attends. The write changes both a (through the keys) and v
+    (through the values) at the candidate's tokens. Changed content at unchanged attention does nothing, because the failing model barely
+    attends to those tokens; more attention on unchanged content recovers a tenth. The repair is the product: heads look more at tokens
+    that now say something else. The attention rise is causally necessary and not sufficient, so the mechanism sentence becomes “the write
+    redirects attention to the candidate and changes what is copied from it, and it needs both” — neither pure routing nor the content-only
+    pattern of refusal steering.
+  </div>
+  <div class="caveat">
+    One model, one task, 59 rows; the write reproduced on different hardware and library versions (+0.347 here, +0.356 in NX). Holding the
+    keys fixes how attractive the candidate's tokens are, not every attention pattern: later queries can still shift once changed content
+    has been copied into them, and that sits on the values side.
+  </div>
+</section>
+
+<section>
   <div class="kicker">Part 11 · What's running and what's next</div>
   <h2>Current pipeline</h2>
   <div class="card">
     <table>
       <tr><th>Status</th><th>Work</th><th>Why</th><th>ETA</th></tr>
+      <tr>
+        <td><span class="chip done">done</span></td>
+        <td>Rider NX-r — keys or values: the candidate's keys and values held at no-write values above L30, separately and together, under the frozen write (59 rows; 2 Scholar A40 jobs, $0)</td>
+        <td><b>47th CONFIRMED</b> (keys held: +0.006 of +0.347), <b>48th NOT, reversed</b> (values held: +0.036): the write needs the attention shift and the changed content — <b>CONJUNCTIVE</b> (Part 15)</td>
+        <td>—</td>
+      </tr>
       <tr>
         <td><span class="chip done">done</span></td>
         <td>Item NX + rider NX-h — neuron decomposition of the frozen WikiHop write: exact source attribution, neuron / head write sufficiency, span-MLP freeze, the essay's legibility test (8 jobs, ≈ $3.2)</td>
