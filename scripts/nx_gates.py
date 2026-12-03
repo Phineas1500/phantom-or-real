@@ -175,7 +175,8 @@ def main() -> int:
         p43 = bool(n64 and n64["dP"] >= 0.18 and n64["dP_ci"][0] > 0 and vs_rand and vs_rand["ci"][0] > 0)
         out["stage2"] = {"audit": audit, "arms": arms, "neuron64_minus_random64": vs_rand,
                          "u_nomassive_minus_u": paired(gold["U_NOMASSIVE"], gold["U"]) if "U_NOMASSIVE" in gold and "U" in gold else None,
-                         "prediction_43": {"pass": p43, "bar_dP": 0.18}}
+                         "prediction_43": {"pass": p43, "bar_dP": 0.18},
+                         "neuron_write_specific": bool(vs_rand and vs_rand["ci"][0] > 0 and n64 and n64.get("specificity_ci", [0])[0] > 0)}
         verdict.append("FEW-NEURONS-SUFFICE" if p43 else "DISTRIBUTED-SOURCE")
         if not audit["valid"]:
             verdict[-1] += " (EXECUTION-INVALID)"

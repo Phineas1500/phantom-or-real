@@ -14,7 +14,8 @@ k in NX_KS (the top-k neurons by projection, each neuron's donor-mean
 contribution vector added at its own layer's output, all scaled by one alpha
 so the summed projection on u equals rung*N), RANDOM_64 x 2 seeded draws
 (norm-matched to NEURON_64); NEURON_64 also at three seeded non-gold
-addresses.
+addresses. NEURON_64_ALONG_U / NEURON_64_OFF_U split each layer's NEURON_64
+vector into its component along u and the remainder.
 
 NX_STAGE=read (stage 3): donors with the U write at their gold mentions rank
 neurons in NX_READ_LAYERS at the written positions by |donor-mean change of
@@ -473,8 +474,14 @@ def main():
                                               "heads": [list(head_index[i]) for i in idx]}
         if "NEURON_64" in arm_vecs:
             n64 = sum(arm_vecs["NEURON_64"].values())
-            arm_vecs["NEURON_64_L30"] = {write_layer: n64}
-            arm_meta["NEURON_64_L30"] = {"summed_norm": float(n64.norm()), "cos_sum_u": float(n64 @ u.cpu() / n64.norm())}
+            arm_vecs[f"NEURON_64_L{write_layer}"] = {write_layer: n64}
+            arm_meta[f"NEURON_64_L{write_layer}"] = {"summed_norm": float(n64.norm()), "cos_sum_u": float(n64 @ u.cpu() / n64.norm())}
+            uc = u.cpu()
+            arm_vecs["NEURON_64_ALONG_U"] = {L: (v @ uc) * uc for L, v in arm_vecs["NEURON_64"].items()}
+            arm_vecs["NEURON_64_OFF_U"] = {L: v - (v @ uc) * uc for L, v in arm_vecs["NEURON_64"].items()}
+            for a in ("NEURON_64_ALONG_U", "NEURON_64_OFF_U"):
+                tot = sum(arm_vecs[a].values())
+                arm_meta[a] = {"summed_norm": float(tot.norm()), "summed_projection_on_u": float(tot @ uc)}
         u_nm = u.clone()
         u_nm[massive] = 0
         u_nm = u_nm / u_nm.norm()

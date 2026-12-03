@@ -6127,3 +6127,52 @@ inert and Qwen's repair as well as its heads, pending controls.
 Reader docs/nxq_gates.json. Tally: **51 predictions, 33 confirmed, 16
 not, 1 intermediate, 1 not read**; program ≈ $211 / 181 H100 jobs + 6
 Scholar jobs.
+
+### Rider NXQ-n — is Qwen's neuron write specific? (registered 2026-12-03 12:08 UTC, after the NXQ data, before any rider data)
+
+NXQ's descriptive NEURON_64 arm repaired +0.507 [+0.389, +0.628] on
+Qwen, where Gemma's was inert (+0.013; 43rd NOT). That arm ran at the
+gold address only and without the random-neuron control of NX stage 2,
+and by construction its summed projection on u equals the U write's,
+so the level alone does not show that these neurons matter. NXQ-n runs
+the 43rd's controls on Qwen.
+
+**Frame.** As NXQ's source stage (Qwen3.5-27B, the 36 WY rows cross-fit,
+u and N in-job, L31 × 2×, k = 8 per arm-address, baseline and U in-job,
+Scholar 2 × A40). Seeds: NX_SEED 20261206, random-neuron draws
+20261207 / 20261208.
+
+**Arms.** At the gold address: U; NEURON_64 (the top 64 neurons by
+donor-mean projection, selected in-job, each neuron's donor-mean
+contribution at its own layer's output, one α so the summed projection
+on u equals 2 × N), also at 3 seeded non-gold addresses; RANDOM_64 × 2
+draws (64 neurons uniform over layers 0–31, their own donor-mean
+contribution vectors, scaled so the summed vector's norm equals
+NEURON_64's). Descriptive: NEURON_16 / 256 / 1024 (the ladder);
+NEURON_64_L31 (the NEURON_64 vector summed and written at L31);
+NEURON_64_ALONG_U and NEURON_64_OFF_U (each layer's NEURON_64 vector
+split into its component along u and the remainder).
+
+**52nd registered prediction — NEURON-WRITE-IS-SPECIFIC on Qwen:**
+NEURON_64 at the gold address exceeds RANDOM_64 (draws pooled per row)
+row-paired with CI > 0, AND its address specificity (gold address
+minus the row's mean over the non-gold addresses) has CI > 0. The
+gold-address level was seen before this registration; it is re-run
+in-job, and the rider is void if U's or NEURON_64's in-job repair does
+not reproduce (dP CI lower bound ≤ 0). Failure reading: on Qwen a
+neuron write of that size repairs wherever it comes from or wherever
+it is aimed, and the +0.507 says nothing about these neurons. If
+confirmed, the 43rd's test passes on Qwen where it failed on Gemma:
+the head-level account is cross-model and the neuron-level account is
+model-specific. The ALONG / OFF split then says whether the neurons'
+write works as u (ALONG repairs, OFF inert) or carries more.
+
+**Compute and tooling.** 2 Scholar jobs (A/B), about an hour each, $0.
+New arms NEURON_64_ALONG_U / NEURON_64_OFF_U; the summed arm is named
+after the write layer (NEURON_64_L30 on Gemma as before); reader field
+neuron_write_specific; output docs/nxq_neuron_gates.json.
+[Dry runs before the registration commit: the Gemma source stage on the
+fake model is unchanged (identical records and prior summary values);
+on tiny real Qwen3.5 all ten arms deliver (0 invalid), ALONG_U's summed
+projection equals 2 × N and OFF_U's is 0, and the reader reads the arm
+set.]
