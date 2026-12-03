@@ -119,6 +119,7 @@ def main() -> int:
 
     fail = {**strata["repairable"], **strata["unrepairable"]}
     out["aim_accuracy"] = {a: {k: float(np.mean([r[a] == r["gold"] for r in rows.values()])) for k, rows in strata.items()} for a in aimers}
+    out["any_of_four_right"] = {k: float(np.mean([any(r[a] == r["gold"] for a in ("LOOP", "GAUGE", "QWEN", "COT")) for r in rows.values()])) for k, rows in strata.items()}
     out["pairs"] = {}
     for a, b in combinations(aimers, 2):
         rows = [r for r in fail.values() if r[a] and r[b]]

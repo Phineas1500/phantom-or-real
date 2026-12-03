@@ -6357,3 +6357,24 @@ computed: scripts/wikihop_aim_agreement.py --plumbing reproduces WE's
 LOOP-alone numbers exactly (+0.254 / +0.013 / −0.098, yield +0.064,
 frame net −0.023); QWEN names a candidate on 96–100% of rows, COT on
 95–100%.]
+
+**AA READ 2026-12-03 (offline; scripts/wikihop_aim_agreement.py →
+docs/wikihop_aim_agreement.json).** Primary rule LOOP and QWEN: acted on
+41% / 57% / 88% of the repairable / unrepairable / correct rows; the
+agreed candidate is gold on 0.25 / 0.04 / 0.94; Δ +0.085 [+0.017,
++0.153] / +0.005 [0.000, +0.015] / −0.048 [−0.110, 0.000]; blind yield
++0.022 [+0.007, +0.040]; **frame net −0.015 [−0.044, +0.008] →
+AGREEMENT-DOES-NOT-AIM.** On the 110 failures where both are wrong they
+name the same wrong candidate on 66% (chance 8%; excess [+0.49, +0.67])
+→ **SHARED-ERRORS.** When they agree on a failure the candidate is gold
+10% of the time, below either alone (11%, 22%). Every pair shares its
+wrong candidate above chance (QWEN + COT 76%, LOOP + COT 69%, LOOP + CAD
+67%; GAUGE + QWEN lowest at 19% against 7%). No pre-named rule has a
+frame net with CI > 0 (LOOP and COT −0.001, QWEN and COT −0.005, GAUGE
+and QWEN −0.001, QWEN alone −0.014, COT alone +0.007 [−0.021, +0.031]).
+Post hoc: at least one of LOOP / GAUGE / QWEN / COT names gold on 59% /
+24% of the repairable / unrepairable failures (32% of the pool,
+weighted; best single aimer 20%), so independent aim information
+exists, but agreement cannot reach it — it needs a per-row signal for
+which aimer to trust. Both readings match the recorded expectation.
+Summary docs/wikihop_aa_summary.md. The tally is unchanged.
