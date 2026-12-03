@@ -6554,3 +6554,33 @@ results/stage2/erasure/dl_ctx (git archive of fe0a04f), eraser sha256
 before the commit and is corrected to the commit time, 21:16. One 2-GPU
 job runs at a time, so the shards run in sequence, about 2 h each plus
 queue waits.]
+[DL first-row check and one amendment, 2026-12-03 21:55 UTC. Shard 0
+(job 498522) started 21:24 UTC on scholar-j003 and runs at about 50 s
+per generation. Seen so far: the hook telemetry and the eight replies
+of its first row, which the baseline gets wrong, so every arm scores 0
+there; nothing else. Delivery on that row: the every-token arms leave
+0.4–0.7% of the read RMS at every layer; randwrite keeps the read
+coordinates (1,224 → 1,225 at L15) with the same edit norm as
+`erase_within` at L15 (1,079 both). At prompt-body tokens the read
+coordinates are far from the last-token mean at the early layers (read
+RMS on that row against the last-token RMS: 37 × at L15, 10 × at L30,
+1–3 × at L40–53), so the every-token edits there are far above the
+in-distribution size; the controls carry the same load.
+AMENDMENT to the delivery gate, tail arms only. As registered (read RMS
+after ≤ 10% of before on the prompt forward) the gate cannot be met by a
+tail arm at L15 and L30 for a reason that is not a delivery failure: a
+tail arm clamps one prompt position, where the read coordinates are
+small, and in bf16 an edit smaller than the resolution of a massive
+coordinate is not representable (the within directions load 0.87 and
+0.36 on one coordinate at L15 and L30). On the stored last-token states
+with the edit applied in bf16 (`stage2_leace_erasers.py bf16`,
+docs/leace_erasers_bf16_check_27b_property.json) the residue is 12% /
+9% / 1% / 1% / 1% of the read RMS by layer for `within` and 16% / 10% /
+2% / 2% / 1% for `cellmeans`; at L30 the within residue is partly
+systematic (correlation 0.67 with the original coordinate). A probe
+refit on those bf16 states is still at chance inside each height
+(within: h3 0.48–0.53, h4 0.50–0.54; cellmeans: 0.47–0.55). So for the
+tail arms the ratio is taken over every position the arm clamps (the
+last prompt position and the decode steps together); the every-token
+arms keep the registered gate. No other rule changes. Written before
+any shard finished and before any pooled number exists.]

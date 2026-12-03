@@ -30,7 +30,11 @@ model would hold them: in float64 an oblique edit leaves a 1e-16-scaled copy of
 the read coordinate, which a scale-free AUC ranks as if it were signal.
 
 Usage: stage2_leace_erasers.py build --layer L   (one process per layer)
-       stage2_leace_erasers.py merge             (npz + docs json)"""
+       stage2_leace_erasers.py merge             (npz + docs json)
+       stage2_leace_erasers.py bf16 --layer L    (then bf16 with no layer to merge)
+bf16 mode repeats the refit with the edit applied and stored in bfloat16, the
+model's own arithmetic, where a small edit along a direction that loads on a
+massive coordinate falls below the coordinate's resolution."""
 from __future__ import annotations
 
 import argparse
@@ -149,6 +153,37 @@ def build_layer(layer: int, part_dir: Path, seed: int) -> None:
     (part_dir / f"L{layer}.json").write_text(json.dumps(stats, indent=1) + "\n")
 
 
+def bf16_layer(layer: int, part_dir: Path, npz_path: Path) -> None:
+    import torch
+
+    prefix = ROOT / "results/stage2/activations" / f"gemma3_27b_infer_property_L{layer}"
+    ds = load_probe_dataset(activation_path=prefix.with_suffix(".safetensors"),
+                            sidecar_path=prefix.with_suffix(".example_ids.jsonl"), drop_parse_failed=True)
+    xb, y = torch.tensor(ds["x"].astype(np.float32)).to(torch.bfloat16), np.asarray(ds["labels"]).astype(int)
+    h = np.array([int(s["height"]) for s in ds["sidecar"]])
+    sp = split_indices_from_assignments(ds["sidecar"], assignments=read_split_assignments(ROOT / "results/stage2/splits.jsonl"),
+                                        source_file=SOURCE, split_field="s1_split")
+    tr, va, te = (np.array(sp[k]) for k in ("train", "val", "test"))
+    subsets = {"h34": np.isin(h, (3, 4)), "h3": h == 3, "h4": h == 4}
+    te34 = te[subsets["h34"][te]]
+    stats = {"layer": layer}
+    with np.load(npz_path) as arrays:
+        for name in ("within", "cellmeans"):
+            read, write, bias = (torch.tensor(arrays[f"L{layer}__{name}__{part}"]) for part in ("read", "write", "bias"))
+            coef = (xb.float() - bias) @ read.T
+            erased = xb - (coef @ write).to(torch.bfloat16)
+            after = (erased.float() - bias) @ read.T
+            arr = erased.float().numpy().astype(np.float64)
+            stats[name] = {"read_rms_before_h34_test": float(coef[te34].pow(2).sum(-1).mean().sqrt()),
+                           "read_rms_after_h34_test": float(after[te34].pow(2).sum(-1).mean().sqrt()),
+                           "corr_after_before_first_coordinate": float(np.corrcoef(coef[te34, 0].numpy(), after[te34, 0].numpy())[0, 1]),
+                           "largest_write_loadings": [float(v) for v in write.abs().max(0).values.topk(3).values],
+                           "refit_test_auc_after": {k: fit_probe(arr, list(y), list(tr[m[tr]]), list(va[m[va]]), list(te[m[te]]), C_VALUES, PROBE_SEED)["test_auc"]
+                                                    for k, m in subsets.items()}}
+            print(f"L{layer} {name} {json.dumps(stats[name])}", flush=True)
+    (part_dir / f"bf16_L{layer}.json").write_text(json.dumps(stats, indent=1) + "\n")
+
+
 def merge(part_dir: Path, out_npz: Path, output: Path, seed: int) -> None:
     arrays, layers = {}, {}
     for layer in LAYERS:
@@ -165,7 +200,7 @@ def merge(part_dir: Path, out_npz: Path, output: Path, seed: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("build", "merge"))
+    parser.add_argument("mode", choices=("build", "merge", "bf16"))
     parser.add_argument("--layer", type=int)
     parser.add_argument("--seed", type=int, default=20261203)
     parser.add_argument("--part-dir", type=Path, default=ROOT / "results/stage2/erasure/leace_eraser_parts")
@@ -174,6 +209,13 @@ def main() -> int:
     args = parser.parse_args()
     if args.mode == "build":
         build_layer(args.layer, args.part_dir, args.seed)
+    elif args.mode == "bf16" and args.layer is not None:
+        bf16_layer(args.layer, args.part_dir, args.out_npz)
+    elif args.mode == "bf16":
+        out = args.output.with_name("leace_erasers_bf16_check_27b_property.json")
+        out.write_text(json.dumps({"script": "scripts/stage2_leace_erasers.py bf16", "eraser_npz_sha256": hashlib.sha256(args.out_npz.read_bytes()).hexdigest(),
+                                   "layers": {f"L{layer}": json.loads((args.part_dir / f"bf16_L{layer}.json").read_text()) for layer in LAYERS}}, indent=1) + "\n")
+        print(f"wrote {out}")
     else:
         merge(args.part_dir, args.out_npz, args.output, args.seed)
     return 0

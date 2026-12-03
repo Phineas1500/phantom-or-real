@@ -81,7 +81,15 @@ def main() -> int:
         return out
 
     tele = {c: telemetry(c) for c in conditions if c in correct}
-    ratio = lambda c, layer: tele[c][layer]["prompt"]["read_rms_after"] / tele[c][layer]["prompt"]["read_rms_before"]
+    def ratio(c: str, layer: str) -> float:
+        """Read RMS after over before: on the prompt forward, or for a tail arm
+        (one prompt position) over every position it clamps (amendment of
+        2026-12-03: at one in-distribution position the bf16 residue alone
+        exceeds 10% at L15 and L30)."""
+        segs = [tele[c][layer][name] for name in (("prompt", "decode") if c.endswith("_tail") else ("prompt",))]
+        pooled = lambda key: sum(seg["positions"] * seg[key] ** 2 for seg in segs) ** 0.5
+        return pooled("read_rms_after") / pooled("read_rms_before")
+
     delivery = {c: {"read_after_over_before_max": max(ratio(c, layer) for layer in LAYERS)} for c in CLAMPS if c in tele}
     for c in delivery:
         delivery[c]["valid"] = bool(delivery[c]["read_after_over_before_max"] <= 0.10)
