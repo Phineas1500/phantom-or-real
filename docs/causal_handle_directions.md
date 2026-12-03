@@ -6378,3 +6378,13 @@ weighted; best single aimer 20%), so independent aim information
 exists, but agreement cannot reach it — it needs a per-row signal for
 which aimer to trust. Both readings match the recorded expectation.
 Summary docs/wikihop_aa_summary.md. The tally is unchanged.
+[NXQ-l mine, job 498396: FAILED at model load after 1 min 39 s, before
+any text was read (OSError: no weights file). Cause: a tokenizer check
+run online from the login node at 16:12 UTC, while fetching the web
+documents, moved the Qwen cache's refs/main to a newer upstream
+revision (81a287ca) that holds only four tokenizer and config files,
+identical to the cached ones; the weights sit in the May snapshot
+fc05daec, which every Qwen item so far used. refs/main was pointed back
+at fc05daec and offline resolution of the weights verified. No
+activation was produced or looked at. Resubmitted unchanged from the
+same context as job 498421, 2026-12-03 18:10 UTC.]
