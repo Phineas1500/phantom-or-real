@@ -5981,3 +5981,90 @@ from it, and it needs both. Reader docs/nx_gates.json (rider_r; the
 earlier NX sections regenerate unchanged). Tally: **48
 predictions, 30 confirmed, 16 not, 1 intermediate, 1 not read**; program
 ≈ $211 / 181 H100 jobs + 2 Scholar jobs.
+
+### Item NXQ — the writer heads and the read routes on Qwen3.5-27B (registered 2026-12-03 06:25 UTC, before any NXQ data)
+
+**Motivation.** Everything in NX is Gemma-only: eight heads write the
+lever (46th), the neurons aligned with it do not (43rd), and it is read
+through the candidate's keys and values together (47th, 48th:
+CONJUNCTIVE). Qwen3.5-27B has the write (WY: +0.372 at L31 × 2× on 36
+fresh rows) and a different architecture: 64 layers, every fourth one
+full attention (24 heads), the other three gated delta-rule linear
+attention (48 value heads), sublayer outputs added raw with no
+post-sublayer norm. On InAbHyD Qwen distributed what Gemma concentrated.
+NXQ asks whether the NX findings belong to the mechanism or to Gemma.
+
+**Frame (frozen).** Qwen3.5-27B bf16, thinking off; the 36 WY rows,
+cross-fit as WY (pins docs/wikihop_wy_pinned.json, frame
+results/loop_screen/wikihop_third_input.jsonl.gz; A/B 18/18); u and N
+fitted in-job from the donors as WY; the write at L31 × 2× at the
+candidate's whole-word mentions in the std prompt; k = 8 samples per
+arm-address and for the baseline; temperature 0.7; normalized exact
+match. Seeds: NX_SEED 20261203, random heads 20261204 / 20261205.
+Scholar 2 × A40 under transformers 5.5.4 (torch fallbacks for the delta
+rule and the causal conv; WY ran on H100 under 5.20.0), so U and the
+baseline are re-run in each job and every contrast is in-job. A stage
+is void if U's in-job repair does not reproduce (dP CI lower bound
+≤ 0). Delivery as NX.
+
+**Units.** In the donor forwards (std and hint-first, gold mentions),
+the change of every unit's write into the residual over layers 0–31,
+projected on u: MLP neurons (a_i · W_down[:, i]); full-attention heads
+(the o_proj input slice, after the output gate); linear-attention value
+heads (the out_proj input slice, after the gated norm). With no
+post-sublayer norm the units sum to the delta exactly; the
+decomposition is valid if Σ c / (mean δ · u) is within 0.95–1.05. A
+"head" below is a unit of either kind.
+
+**Source stage.** Descriptive: MLP vs head share, full vs linear share,
+per-layer totals, top heads. Arms at the gold address: U; HEAD_8 — the
+top 8 heads by donor-mean projection (selected in-job from the job's
+donors), each head's donor-mean contribution vector added at its own
+layer's output, one α so the summed projection on u equals 2 × N;
+RANDOM_HEAD_8 × 2 draws (8 heads uniform over all heads of layers
+0–31, norm-matched to HEAD_8); HEAD_32 and NEURON_64 (as NX,
+descriptive). HEAD_8 also at 3 seeded non-gold addresses.
+**49th registered prediction — FEW-HEADS-SUFFICE on Qwen:** HEAD_8 at
+the gold address gains ≥ +0.18 over the in-job baseline (half of WY's
++0.372) with CI > 0 AND exceeds RANDOM_HEAD_8 (draws pooled per row)
+row-paired with CI > 0. Failure reading: on Qwen the source is spread
+over more than eight heads; HEAD_32 says how far.
+
+**Route stage.** Arms as NX-r (U, KEYS_FROZEN, VALUES_FROZEN,
+BOTH_FROZEN with k = 4), layers 32–63. A full-attention layer exposes
+a written position through k_proj (keys side) and v_proj (values side).
+A linear layer exposes it through in_proj_qkv and two gates: the q and
+k channels (q reaches the next three positions' queries through the
+kernel-4 causal conv), the decay gate in_proj_a and the write-strength
+gate in_proj_b set where and how strongly the position is stored and
+matched — the keys side; the v channels are what is stored — the values
+side. With both sides held, no other position can read the write:
+BOTH_FROZEN is the no-write model, gated in-job on prefill TV ≤ 0.01
+on every row.
+**50th registered prediction — KEYS-NEEDED on Qwen:** as the 47th
+(KEYS_FROZEN − baseline − 0.5 × (U − baseline), row-paired CI < 0).
+**51st registered prediction — VALUES-NEEDED on Qwen:** the same
+contrast for VALUES_FROZEN with CI < 0 (the outcome that reversed the
+48th on Gemma is now the prediction). The replication is the joint
+verdict CONJUNCTIVE; the other labels as NX-r. Descriptive: retained
+fractions, the paired differences, prefill TV and P(gold first token).
+
+**Compute and tooling.** 4 Scholar jobs (source A/B, route A/B), ≤ 3 h
+each, $0. scripts/nx_neuron_job.py is now architecture-generic
+(post-sublayer norms only where the model has them; heads through each
+layer's own mixer projection; route sites per layer type; OutputClamp
+on channel slices); scripts/nx_scholar.sbatch replaces
+nx_route_scholar.sbatch and runs any stage; scripts/nx_context.sh takes
+NX_FRAME / NX_PINS; the reader gains model-neutral fields
+(few_heads_suffice, keys_needed, values_needed; docs/nx_gates.json
+regenerated with them, nothing else changed).
+[Dry runs before the registration commit. Gemma regression: the source,
+read and route stages on the fake model and on tiny real Gemma-3 give
+identical records and identical values on every prior summary key,
+before and after the refactor. Tiny real Qwen3.5 (random weights,
+transformers 5.5.4, 40 layers, write at L31): reconstruction 1.000001
+with both head kinds contributing; delivery 0 invalid in both stages;
+BOTH_FROZEN's prefill TV exactly 0.0 on every row while U's, KEYS_FROZEN's
+and VALUES_FROZEN's are > 0. AutoModelForCausalLM loads the checkpoint
+as Qwen3_5ForCausalLM with the weights in place (checked on a tiny
+saved checkpoint).]

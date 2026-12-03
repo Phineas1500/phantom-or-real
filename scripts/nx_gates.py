@@ -8,7 +8,9 @@ CLAMP_RAND - CLAMP_TOP row-paired CI > 0. Delivery audit; decomposition
 descriptives from the job summaries. Rider NX-r (--route): per row,
 (arm - baseline) - 0.5 x (U - baseline); 47th = KEYS_FROZEN's CI < 0
 (the keys are needed), 48th = VALUES_FROZEN's CI > 0 (routing suffices);
-the two CIs name the route; void if U does not reproduce."""
+the two CIs name the route; void if U does not reproduce. Item NXQ
+(Qwen3.5-27B) reads the same records through --rider and --route: 49th =
+few_heads_suffice, 50th = keys_needed, 51st = values_needed."""
 from __future__ import annotations
 import argparse, json, sys
 from collections import defaultdict
@@ -73,6 +75,7 @@ def route_read(gold, base, arms, summaries):
             "u_minus_keys_frozen": paired(gold["U"], gold["KEYS_FROZEN"]), "u_minus_values_frozen": paired(gold["U"], gold["VALUES_FROZEN"]),
             "keys_frozen_minus_values_frozen": paired(gold["KEYS_FROZEN"], gold["VALUES_FROZEN"]),
             "prediction_47": {"pass": bool(k_needed), "reversed": bool(k_spare)}, "prediction_48": {"pass": bool(v_spare), "reversed": bool(v_needed)},
+            "keys_needed": bool(k_needed), "keys_spare": bool(k_spare), "values_needed": bool(v_needed), "values_spare": bool(v_spare),
             "route": route,
             "prefill": {"n_rows": len(tele), "max_both_frozen_tv": max((r["tv"]["BOTH_FROZEN"] for r in tele), default=None),
                         "mean_tv_vs_no_write": {a: float(np.mean([r["tv"][a] for r in tele])) for a in sorted({a for r in tele for a in r["tv"]})},
@@ -212,7 +215,9 @@ def main() -> int:
         h8 = arms["HEAD_8"]
         vs_rand = paired(gold["HEAD_8"], rand)
         p46 = h8["dP"] >= 0.18 and h8["dP_ci"][0] > 0 and vs_rand["ci"][0] > 0
-        out["rider_h"] = {"audit": audit, "arms": arms, "head8_minus_random_head8": vs_rand, "prediction_46": {"pass": bool(p46), "bar_dP": 0.18}}
+        out["rider_h"] = {"audit": audit, "arms": arms, "head8_minus_random_head8": vs_rand, "prediction_46": {"pass": bool(p46), "bar_dP": 0.18},
+                          "few_heads_suffice": bool(p46), "head8_minus_u": paired(gold["HEAD_8"], gold["U"]) if "U" in gold else None,
+                          "u_reproduced": arms["U"]["dP_ci"][0] > 0 if "U" in arms else None}
         verdict.append("FEW-HEADS-SUFFICE" if p46 else "HEADS-NOT-SUFFICIENT")
         if not audit["valid"]:
             verdict[-1] += " (EXECUTION-INVALID)"
@@ -223,7 +228,8 @@ def main() -> int:
         out["rider_r"]["u_reproduced"] = arms["U"]["dP_ci"][0] > 0
         if not out["rider_r"]["u_reproduced"]:
             out["rider_r"]["prediction_47"] = out["rider_r"]["prediction_48"] = {"pass": False, "reversed": False}
-            verdict.append("U-NOT-REPRODUCED (rider NX-r void)")
+            out["rider_r"].update({"keys_needed": False, "keys_spare": False, "values_needed": False, "values_spare": False})
+            verdict.append("U-NOT-REPRODUCED (route rider void)")
         else:
             verdict.append(out["rider_r"]["route"])
         if not audit["valid"]:

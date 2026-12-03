@@ -37,9 +37,22 @@ NX_IDENTITY_TOL total variation — raised if not; k_write samples).
 Every arm's hooks wrap generate; each hook counts prefill calls and positions
 touched, and a zero is execution-invalid (raised).
 NX_FAKE_MODEL=1 is the hook-plumbing double; NX_FAKE_MODEL=tiny builds
-random-weight real Gemma-3 modules at toy width (the hooks against the real
-attention and cache code, on CPU).
-Registered: docs/causal_handle_directions.md item NX, riders NX-h and NX-r."""
+random-weight real modules of NX_MODEL's architecture at toy width (the hooks
+against the real attention and cache code, on CPU).
+
+Architectures. Gemma-3 normalizes each sublayer's output before the residual
+add, so a unit's contribution carries that RMSNorm's scale and gain; Qwen3.5
+(item NXQ) adds sublayer outputs raw. Qwen3.5 is a hybrid: every fourth layer
+is full attention (heads through self_attn.o_proj), the others are gated
+delta-rule linear attention (value heads through linear_attn.out_proj). In
+the route stage a full-attention layer exposes a position through k_proj
+(keys) and v_proj (values); a linear layer exposes it through in_proj_qkv's
+q and k channels (q reaches the next positions through the causal conv) and
+the decay / write gates in_proj_a, in_proj_b — how and how strongly the
+position is stored, the keys side — and through in_proj_qkv's v channels,
+what is stored, the values side.
+Registered: docs/causal_handle_directions.md item NX, riders NX-h and NX-r,
+item NXQ."""
 from __future__ import annotations
 import gzip, json, os, re, sys, time
 import numpy as np
@@ -50,6 +63,8 @@ sys.path.insert(0, APP)
 from wikihop_common import SYSTEM, hint_first_prompt, normalize_answer, std_closed_prompts  # noqa: E402
 
 MODEL = os.environ.get("NX_MODEL", "google/gemma-3-27b-it")
+IS_QWEN = "qwen" in MODEL.lower()
+CT_KW = {"enable_thinking": False} if IS_QWEN else {}
 
 
 def layers_of(model):
@@ -111,18 +126,20 @@ class ResidualAdd(Counted):
 
 
 class OutputClamp(Counted):
-    """Replaces a module's output at the given positions with stored values (prefill only)."""
+    """Replaces a module's output at the given positions (in the channels
+    `cols`) with stored values (prefill only)."""
 
-    def __init__(self, stored, positions):
+    def __init__(self, stored, positions, cols=slice(None)):
         super().__init__()
         self.stored = stored
         self.positions = positions
+        self.cols = cols
 
     def __call__(self, _m, _i, out):
         h = hidden_of(out)
         if h.shape[1] <= 1:
             return out
-        h[:, self.positions, :] = self.stored.to(h.device, h.dtype).unsqueeze(0)
+        h[:, self.positions, self.cols] = self.stored.to(h.device, h.dtype).unsqueeze(0)
         self.prefill_calls += 1
         self.positions_touched += len(self.positions)
         return with_hidden(out, h)
@@ -191,6 +208,12 @@ def main():
         from fake_gemma import FakeGemma
         model = FakeGemma(n_layers=int(os.environ.get("NX_FAKE_LAYERS", "40")), d=int(os.environ.get("NX_FAKE_D", "64")),
                           vocab=len(tok), inter=int(os.environ.get("NX_FAKE_INTER", "128")), n_heads=4, head_dim=8)
+    elif tiny and IS_QWEN:
+        from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig
+        torch.manual_seed(0)
+        model = Qwen3_5ForCausalLM(Qwen3_5TextConfig(vocab_size=len(tok), hidden_size=64, intermediate_size=128, num_attention_heads=4, num_key_value_heads=2,
+                                                     head_dim=16, linear_num_key_heads=4, linear_num_value_heads=8, linear_key_head_dim=8,
+                                                     linear_value_head_dim=8, num_hidden_layers=int(os.environ.get("NX_FAKE_LAYERS", "40"))))
     elif tiny:
         from transformers import Gemma3ForCausalLM, Gemma3TextConfig
         torch.manual_seed(0)
@@ -203,16 +226,21 @@ def main():
     layers = layers_of(model)
     dev = next(model.parameters()).device
     n_inter = layers[0].mlp.down_proj.in_features
-    head_dim = layers[0].self_attn.head_dim
-    n_heads = layers[0].self_attn.o_proj.in_features // head_dim
     d_model = layers[0].mlp.down_proj.out_features
-    turn_end = tok.convert_tokens_to_ids("<end_of_turn>")
+    post_norms = hasattr(layers[0], "post_feedforward_layernorm")
+
+    def mixer(L):
+        """The projection that writes layer L's token mixer into the residual, and its head width."""
+        lay = layers[L]
+        return (lay.self_attn.o_proj, lay.self_attn.head_dim) if hasattr(lay, "self_attn") else (lay.linear_attn.out_proj, lay.linear_attn.head_v_dim)
+    mixer_heads = sorted({(mixer(L)[0].in_features // mixer(L)[1], mixer(L)[1]) for L in range(len(layers))})
+    turn_end = tok.convert_tokens_to_ids("<|im_end|>" if IS_QWEN else "<end_of_turn>")
     eos_ids = sorted({tok.eos_token_id, turn_end} - {None, tok.unk_token_id})
     pad_id = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
-    print(f"model loaded ({time.time()-t0:.0f}s) n_layers={len(layers)} d={d_model} inter={n_inter} heads={n_heads}x{head_dim}", flush=True)
+    print(f"model loaded ({time.time()-t0:.0f}s) n_layers={len(layers)} d={d_model} inter={n_inter} heads={mixer_heads} post_norms={post_norms}", flush=True)
 
     def render(user_text):
-        text = tok.apply_chat_template([{"role": "user", "content": SYSTEM + "\n\n" + user_text}], tokenize=False, add_generation_prompt=True)
+        text = tok.apply_chat_template([{"role": "user", "content": SYSTEM + "\n\n" + user_text}], tokenize=False, add_generation_prompt=True, **CT_KW)
         enc = tok(text, return_offsets_mapping=True, add_special_tokens=False)
         return text, enc["input_ids"], enc["offset_mapping"]
 
@@ -245,9 +273,10 @@ def main():
         return [tok.decode(seq, skip_special_tokens=True).strip() for seq in out[:, len(ids):].detach().cpu().tolist()]
 
     def capture_hooks(store, positions, layer_ids, mlp=True, attn=False, resid=None):
-        """Hooks recording, at `positions`, each layer's down_proj input a, the
-        post-feedforward RMSNorm scale s, and optionally o_proj input z with the
-        post-attention scale; resid=L also records that layer's output."""
+        """Hooks recording, at `positions`, each layer's down_proj input a with
+        the scale s its output gets before the residual add, and optionally the
+        mixer projection's input z with its scale t; resid=L also records that
+        layer's output."""
         hooks = []
         pos = list(positions)
         for L in layer_ids:
@@ -256,26 +285,29 @@ def main():
                 def a_pre(_m, args, L=L):
                     store[("a", L)] = args[0][0, pos].detach().float()
                 def m_out(_m, _i, out, L=L):
-                    m = out[0, pos].detach().float()
-                    store[("s", L)] = torch.rsqrt(m.pow(2).mean(-1) + lay_eps(L, "post_feedforward_layernorm"))
+                    store[("s", L)] = post_scale(L, "post_feedforward_layernorm", out[0, pos].detach().float())
                 hooks += [("pre", lay.mlp.down_proj, a_pre), ("fwd", lay.mlp.down_proj, m_out)]
             if attn:
                 def z_pre(_m, args, L=L):
                     store[("z", L)] = args[0][0, pos].detach().float()
                 def o_out(_m, _i, out, L=L):
-                    o = out[0, pos].detach().float()
-                    store[("t", L)] = torch.rsqrt(o.pow(2).mean(-1) + lay_eps(L, "post_attention_layernorm"))
-                hooks += [("pre", lay.self_attn.o_proj, z_pre), ("fwd", lay.self_attn.o_proj, o_out)]
+                    store[("t", L)] = post_scale(L, "post_attention_layernorm", out[0, pos].detach().float())
+                hooks += [("pre", mixer(L)[0], z_pre), ("fwd", mixer(L)[0], o_out)]
         if resid is not None:
             def r_out(_m, _i, out):
                 store["resid"] = hidden_of(out)[0, pos].detach().float()
             hooks.append(("fwd", layers[resid], r_out))
         return hooks
 
-    def lay_eps(L, name):
-        return float(getattr(layers[L], name).eps)
+    def post_scale(L, name, out):
+        """Per position, the scale Gemma's post-sublayer RMSNorm applies to a sublayer output; 1 where it is added raw."""
+        if not post_norms:
+            return torch.ones(out.shape[0], device=out.device)
+        return torch.rsqrt(out.pow(2).mean(-1) + float(getattr(layers[L], name).eps))
 
     def norm_gain(L, name):
+        if not post_norms:
+            return torch.ones(d_model, device=layers[L].mlp.down_proj.weight.device)
         return 1.0 + getattr(layers[L], name).weight.detach().float()
 
     def paired_positions(r, cand):
@@ -291,8 +323,7 @@ def main():
     src_layers = list(range(write_layer + 1))
     # ---- donors: fit u (as WX) and, in the source stage, the exact decomposition ----
     acc_delta, n_pos, norms, n_donors = None, 0, [], 0
-    acc_a = {L: torch.zeros(n_inter, dtype=torch.float64, device=dev) for L in src_layers} if stage == "source" else {}
-    acc_z = {L: torch.zeros(n_heads * head_dim, dtype=torch.float64, device=dev) for L in src_layers} if stage == "source" else {}
+    acc_a, acc_z = {}, {}
     donor_rows_used = []
     for did in donor_ids:
         r = frame[did]
@@ -313,8 +344,8 @@ def main():
         donor_rows_used.append(did)
         if do_src:
             for L in src_layers:
-                acc_a[L] += (st_h[("a", L)] * st_h[("s", L)][:, None] - st_s[("a", L)] * st_s[("s", L)][:, None]).double().sum(0)
-                acc_z[L] += (st_h[("z", L)] * st_h[("t", L)][:, None] - st_s[("z", L)] * st_s[("t", L)][:, None]).double().sum(0)
+                acc_a[L] = acc_a.get(L, 0) + (st_h[("a", L)] * st_h[("s", L)][:, None] - st_s[("a", L)] * st_s[("s", L)][:, None]).double().sum(0)
+                acc_z[L] = acc_z.get(L, 0) + (st_h[("z", L)] * st_h[("t", L)][:, None] - st_s[("z", L)] * st_s[("t", L)][:, None]).double().sum(0)
     massive = [m for m in massive if m < d_model]
     mean_delta = acc_delta / n_pos
     u = (mean_delta / mean_delta.norm()).float()
@@ -326,23 +357,26 @@ def main():
 
     import transformers
     summary = {"transformers": transformers.__version__, "torch": torch.__version__, "stage": stage, "wx_job": wx_job, "seed": seed0, "write_layer": write_layer, "rung": rung, "frozen": frozen,
-               "donor_rows": donor_rows_used, "model_dims": {"d": d_model, "inter": n_inter, "heads": n_heads, "head_dim": head_dim}}
+               "donor_rows": donor_rows_used, "model": MODEL, "model_dims": {"d": d_model, "inter": n_inter, "mixer_heads": [list(x) for x in mixer_heads], "post_norms": post_norms}}
     u_write = (u * rung * N)
     arm_k = {}
 
     if stage == "source":
         # projections of each unit's donor-mean contribution onto u
-        cbar_mlp, cbar_head, vecs = {}, {}, {}
+        cbar_mlp, cbar_head, head_index = {}, {}, []
         for L in src_layers:
             lay = layers[L]
             wcol = lay.mlp.down_proj.weight.detach().float() * norm_gain(L, "post_feedforward_layernorm")[:, None]  # (d, inter)
             r_m = wcol.T @ u.to(wcol.device)
             cbar_mlp[L] = (acc_a[L].float() / n_pos) * r_m
-            wo = lay.self_attn.o_proj.weight.detach().float() * norm_gain(L, "post_attention_layernorm")[:, None]  # (d, H*hd)
+            proj, hd = mixer(L)
+            wo = proj.weight.detach().float() * norm_gain(L, "post_attention_layernorm")[:, None]  # (d, H*hd)
             r_o = wo.T @ u.to(wo.device)
-            cbar_head[L] = ((acc_z[L].float() / n_pos) * r_o).view(n_heads, head_dim).sum(-1)
-        mlp_total = float(sum(cbar_mlp[L].sum() for L in src_layers))
-        head_total = float(sum(cbar_head[L].sum() for L in src_layers))
+            cbar_head[L] = ((acc_z[L].float() / n_pos) * r_o).view(-1, hd).sum(-1)
+            head_index += [(L, h) for h in range(cbar_head[L].shape[0])]
+        kind = {L: "full" if hasattr(layers[L], "self_attn") else "linear" for L in src_layers}
+        mlp_total = sum(float(cbar_mlp[L].sum()) for L in src_layers)
+        head_total = sum(float(cbar_head[L].sum()) for L in src_layers)
         target = float(mean_delta.float().to(u.device) @ u)
         flat = torch.cat([cbar_mlp[L].cpu() for L in src_layers])
         order = torch.argsort(flat, descending=True)
@@ -359,7 +393,8 @@ def main():
             "positive_mlp_mass": pos_mass, "concentration": curve,
             "per_layer_mlp": {str(L): float(cbar_mlp[L].sum()) for L in src_layers},
             "per_layer_heads": {str(L): float(cbar_head[L].sum()) for L in src_layers},
-            "top_heads": [{"layer": int(i // n_heads), "head": int(i % n_heads), "c": float(head_flat[i])} for i in h_order[:32].tolist()]}
+            "head_total_by_kind": {k: sum(float(cbar_head[L].sum()) for L in src_layers if kind[L] == k) for k in sorted(set(kind.values()))},
+            "top_heads": [{"layer": head_index[i][0], "head": head_index[i][1], "kind": kind[head_index[i][0]], "c": float(head_flat[i])} for i in h_order[:32].tolist()]}
         print(f"decomposition: target {target:.1f}, mlp {mlp_total:.1f}, heads {head_total:.1f}, "
               f"reconstruction {(mlp_total + head_total) / target:.4f}; top-64 share {curve['64']['share_of_net_projection']:.3f}", flush=True)
 
@@ -407,23 +442,26 @@ def main():
             """Per-layer sums of the chosen heads' donor-mean post-norm contribution vectors."""
             out = {}
             for i in flat_idx:
-                L, h = src_layers[int(i) // n_heads], int(i) % n_heads
-                lay = layers[L]
-                sl = slice(h * head_dim, (h + 1) * head_dim)
-                wo = lay.self_attn.o_proj.weight.detach().float()[:, sl] * norm_gain(L, "post_attention_layernorm")[:, None]
+                L, h = head_index[int(i)]
+                proj, hd = mixer(L)
+                sl = slice(h * hd, (h + 1) * hd)
+                wo = proj.weight.detach().float()[:, sl] * norm_gain(L, "post_attention_layernorm")[:, None]
                 v = (wo @ (acc_z[L].float()[sl] / n_pos).to(wo.device)).cpu()
                 out[L] = out.get(L, 0) + v
             return out
 
-        h_idx = h_order[:8].tolist()
-        hv = head_vectors(h_idx)
-        h_proj = float(head_flat[h_order[:8]].sum())
-        h_alpha = rung * N / h_proj
-        arm_vecs["HEAD_8"] = {L: h_alpha * x for L, x in hv.items()}
+        head_ks = int_list(os.environ.get("NX_HEAD_KS", "8"))
+        assert 8 in head_ks, "HEAD_8 is the norm reference of the random-head arms"
+        for k in head_ks:
+            h_idx = h_order[:k].tolist()
+            hv = head_vectors(h_idx)
+            h_proj = float(head_flat[h_order[:k]].sum())
+            h_alpha = rung * N / h_proj
+            arm_vecs[f"HEAD_{k}"] = {L: h_alpha * x for L, x in hv.items()}
+            tot = sum(arm_vecs[f"HEAD_{k}"].values())
+            arm_meta[f"HEAD_{k}"] = {"alpha": h_alpha, "direct_projection": h_proj, "summed_norm": float(tot.norm()),
+                                     "cos_sum_u": float(tot @ u.cpu() / tot.norm()), "heads": [list(head_index[i]) for i in h_idx]}
         h_tot = sum(arm_vecs["HEAD_8"].values())
-        arm_meta["HEAD_8"] = {"alpha": h_alpha, "direct_projection": h_proj, "summed_norm": float(h_tot.norm()),
-                              "cos_sum_u": float(h_tot @ u.cpu() / h_tot.norm()),
-                              "heads": [[src_layers[int(i) // n_heads], int(i) % n_heads] for i in h_idx]}
         for s in int_list(os.environ.get("NX_HEAD_SEEDS", "20261021,20261022")):
             idx = np.random.default_rng(s).choice(len(head_flat), size=8, replace=False).tolist()
             v = head_vectors(idx)
@@ -432,7 +470,7 @@ def main():
             arm_vecs[f"RANDOM_HEAD_8_s{s}"] = {L: scale * x for L, x in v.items()}
             arm_meta[f"RANDOM_HEAD_8_s{s}"] = {"seed": s, "scale": scale, "direct_projection": float(head_flat[idx].sum()),
                                               "cos_sum_u": float(tot @ u.cpu() / tot.norm()),
-                                              "heads": [[src_layers[int(i) // n_heads], int(i) % n_heads] for i in idx]}
+                                              "heads": [list(head_index[i]) for i in idx]}
         if "NEURON_64" in arm_vecs:
             n64 = sum(arm_vecs["NEURON_64"].values())
             arm_vecs["NEURON_64_L30"] = {write_layer: n64}
@@ -443,7 +481,7 @@ def main():
         arm_vecs["U"] = {write_layer: u_write.cpu()}
         arm_vecs["U_NOMASSIVE"] = {write_layer: (u_nm * rung * N).cpu()}
         summary["arms"] = arm_meta
-        nongold_arms = {"NEURON_64", "HEAD_8"} & set(arm_vecs)
+        nongold_arms = {a for a in os.environ.get("NX_NONGOLD_ARMS", "NEURON_64,HEAD_8").split(",") if a} & set(arm_vecs)
         np.savez_compressed(os.path.join(outdir, "nx_source.npz"), u=u.cpu().numpy(), flat_c=flat.numpy().astype(np.float32),
                             head_c=head_flat.numpy().astype(np.float32), n_inter=np.array([n_inter]), src_layers=np.array(src_layers))
 
@@ -496,12 +534,20 @@ def main():
         route_layers = int_list(os.environ.get("NX_ROUTE_LAYERS", f"{write_layer + 1}-{len(layers) - 1}"))
         route_rows = []
 
+        def route_sites(L):
+            """Every projection through which another position can read a position in layer L: (side, module, channels)."""
+            lay = layers[L]
+            if hasattr(lay, "self_attn"):
+                return [("k", lay.self_attn.k_proj, slice(None)), ("v", lay.self_attn.v_proj, slice(None))]
+            la = lay.linear_attn
+            return [("k", la.in_proj_qkv, slice(0, 2 * la.key_dim)), ("k", la.in_proj_a, slice(None)), ("k", la.in_proj_b, slice(None)),
+                    ("v", la.in_proj_qkv, slice(2 * la.key_dim, None))]
+        sites = [(L, i, side, mod, cols) for L in route_layers for i, (side, mod, cols) in enumerate(route_sites(L))]
+
         def route_hooks(arm, pos, kv0):
-            hs = [("fwd", layers[write_layer], ResidualAdd(u_write, pos))]
-            for n, frozen_in in (("k", ("KEYS_FROZEN", "BOTH_FROZEN")), ("v", ("VALUES_FROZEN", "BOTH_FROZEN"))):
-                if arm in frozen_in:
-                    hs += [("fwd", getattr(layers[L].self_attn, n + "_proj"), OutputClamp(kv0[(n, L)], pos)) for L in route_layers]
-            return hs
+            sides = {"KEYS_FROZEN": "k", "VALUES_FROZEN": "v", "BOTH_FROZEN": "kv"}.get(arm, "")
+            return [("fwd", layers[write_layer], ResidualAdd(u_write, pos))] + [
+                ("fwd", mod, OutputClamp(kv0[(L, i)], pos, cols)) for L, i, side, mod, cols in sites if side in sides]
         arm_names = ["U", "KEYS_FROZEN", "VALUES_FROZEN", "BOTH_FROZEN"]
         arm_k = {"BOTH_FROZEN": k_write}
         nongold_arms = set()
@@ -547,8 +593,8 @@ def main():
             run(ids_s, capture_hooks(st0, gpos, read_layers) + [("fwd", layers[L].mlp, (lambda L: (lambda _m, _i, out: st0.__setitem__(("m", L), out[0, gpos].detach())))(L)) for L in read_layers])
         if stage == "route":
             kv0 = {}
-            p0 = next_token_probs(ids_s, [("fwd", getattr(layers[L].self_attn, n + "_proj"), (lambda key: (lambda _m, _i, out: kv0.__setitem__(key, out[0, gpos].detach().clone())))((n, L)))
-                                           for L in route_layers for n in "kv"])
+            p0 = next_token_probs(ids_s, [("fwd", mod, (lambda key, cols: (lambda _m, _i, out: kv0.__setitem__(key, out[0, gpos, cols].detach().clone())))((L, i), cols))
+                                           for L, i, _side, mod, cols in sites])
             gold_first = sorted({tok(g, add_special_tokens=False)["input_ids"][0] for g in (gold, gold[:1].upper() + gold[1:])})
             tele = {"id": rid, "tv": {}, "p_gold_first": {"baseline": float(p0[gold_first].sum())}}
 
@@ -588,7 +634,7 @@ def main():
               + (f" tv {' '.join(f'{a}={v:.3f}' for a, v in tele['tv'].items())}" if stage == "route" else ""), flush=True)
     fout.close()
     if stage == "route":
-        summary["route"] = {"layers": route_layers, "identity_tol": identity_tol, "k_arm": k_arm, "rows": route_rows}
+        summary["route"] = {"layers": route_layers, "n_sites": {sd: sum(1 for x in sites if x[2] == sd) for sd in "kv"}, "identity_tol": identity_tol, "k_arm": k_arm, "rows": route_rows}
     summary["audit"] = audit
     summary["n_rows"] = len(row_ids)
     summary["seconds"] = round(time.time() - t0)

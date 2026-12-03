@@ -5,7 +5,9 @@
 # model, the WF frame (the rows WX ran on) under the name the job reads, the WX
 # pins. Stage 4 (neuron list given): the legibility job instead, plus the
 # neuron list (and the judge's test texts for the score pass); datasets is
-# installed for the fineweb stream.
+# installed for the fineweb stream. NX_FRAME / NX_PINS replace the frame and
+# the pins (item NXQ: the WY frame and docs/wikihop_wy_pinned.json, read by the
+# job through NX_PINS_FILE).
 set -euo pipefail
 OUT=${1:?outdir}
 TAG=${2:-nxctx}
@@ -14,11 +16,13 @@ TESTS=${4:-}
 CTX=$OUT/$TAG; rm -rf "$CTX"; mkdir -p "$CTX"
 cp scripts/wikihop_common.py "$CTX/wikihop_common.py"
 cp scripts/wikihop_fake_gemma.py "$CTX/fake_gemma.py"
-cp results/loop_screen/wikihop_fresh_input.jsonl.gz "$CTX/wikihop_port_input.jsonl.gz"
+FRAME=${NX_FRAME:-results/loop_screen/wikihop_fresh_input.jsonl.gz}
+PINS=${NX_PINS:-docs/wikihop_wx_pinned.json}
+cp "$FRAME" "$CTX/wikihop_port_input.jsonl.gz"
 if [ -z "$NEURONS" ]; then
   cp scripts/nx_neuron_job.py "$CTX/nx_job.py"
-  cp docs/wikihop_wx_pinned.json "$CTX/wikihop_wx_pinned.json"
-  FILES="nx_job.py wikihop_common.py fake_gemma.py wikihop_port_input.jsonl.gz wikihop_wx_pinned.json"
+  cp "$PINS" "$CTX/$(basename "$PINS")"
+  FILES="nx_job.py wikihop_common.py fake_gemma.py wikihop_port_input.jsonl.gz $(basename "$PINS")"
   PIP="transformers accelerate"
 else
   cp scripts/nx_legibility_job.py "$CTX/nx_leg_job.py"

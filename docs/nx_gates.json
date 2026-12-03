@@ -2038,7 +2038,17 @@
   "prediction_46": {
    "pass": true,
    "bar_dP": 0.18
-  }
+  },
+  "few_heads_suffice": true,
+  "head8_minus_u": {
+   "n": 59,
+   "mean": 0.1228813559322034,
+   "ci": [
+    0.0211864406779661,
+    0.2330508474576271
+   ]
+  },
+  "u_reproduced": true
  },
  "rider_r": {
   "audit": {
@@ -2137,6 +2147,10 @@
    "pass": false,
    "reversed": true
   },
+  "keys_needed": true,
+  "keys_spare": false,
+  "values_needed": true,
+  "values_spare": false,
   "route": "CONJUNCTIVE",
   "prefill": {
    "n_rows": 59,
