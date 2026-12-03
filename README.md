@@ -25,8 +25,8 @@ Plain-language explainer of every finding, for newcomers:
 
 In a model that visibly predicts its own failures, the readable
 correctness signal and the causal repair channel are **different
-objects**: the entire readable subspace can be deleted without behavioral
-cost, while repair flows through a low-rank channel at concept-mention
+objects**: the directions correctness probes read can be deleted without
+behavioral cost, while repair flows through a low-rank channel at concept-mention
 tokens that the readout does not occupy — gauge and lever, anatomically
 separated. On natural text the lever survives as a single frozen
 "attend to this" direction whose target is set by where it is written,
@@ -41,10 +41,17 @@ survive is blind deployment, because knowing which answers are wrong
 
 - **The gauge**: correctness is linearly readable pre-generation
   (AUC 0.90 at L53; Qwen 0.94), robust to name-scrambling, beats metadata.
-- **The gauge is not necessary**: erasing everything linearly readable —
-  the full rank-9 INLP stack, five layers, every token — costs nothing
-  (+0.047 [−0.070, +0.203]), while matched-rank random erasures are
-  catastrophic (−0.38). (Item D)
+- **The probes' directions are not necessary**: erasing the rank-9 INLP
+  stack (the probe's direction and the eight behind it) at five layers
+  and every token costs nothing (+0.047 [−0.070, +0.203]), while
+  matched-rank random erasures are catastrophic (−0.38). (Item D)
+  Scope, corrected 2026-12-03: correctness stays decodable behind the
+  stack (refit AUC 0.71–0.87, flat through 16 rounds), so this is
+  non-necessity of the erased directions, not of all readable
+  information. The direction that does carry it is the class-mean
+  difference (removing it alone leaves a refit probe at chance,
+  0.49–0.52; cosine ≤ 0.02 with the probe's direction), and erasing
+  that one behaviourally is unrun; see "What's next".
 - **The lever is elsewhere**: a rank-8 channel at concept-mention tokens
   (L30) repairs held-out failures (+0.245) and passes the full
   specificity ladder — random subspaces null, matched noise destructive.
@@ -195,6 +202,11 @@ python -m src.generate_examples --counts full
 1. **The paper**: fold Parts 2–4 into `paper/gauge_not_lever.tex` and add
    related work published since August (`docs/litsweep_2026-12-02.md`
    lists the must-cites and the action items).
-2. Optional runs: the legibility test on Qwen's lever neurons (the
-   45th's test, which Gemma's failed); the Qwen3.8 bridge on H100 (entry
-   gates pre-cleared, see `docs/qwen38_gauge_summary.md`).
+2. **The complete-erasure test** (open since 2026-12-03, and the one
+   run that bears on the paper's first claim): clamp the class-mean
+   direction at the five readable layers and every token, with matched
+   controls, on the item-D harness. See `docs/litsweep_2026-12-02.md`
+   (entry 2606.00926) and `docs/probe_after_meandiff_erasure_27b_property.json`.
+3. In flight: the legibility test on Qwen's lever neurons (rider NXQ-l).
+   Optional: the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
+   `docs/qwen38_gauge_summary.md`).

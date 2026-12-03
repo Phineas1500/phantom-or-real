@@ -1,0 +1,563 @@
+{
+ "created_at_utc": "2026-12-03T17:30:20.173109+00:00",
+ "elapsed_seconds": 766.5876221656799,
+ "interpretation_note": "Scopes the runtime erasure result: if a retrained probe recovers high AUC after the first mean-ablation, the runtime null means the readout axis is not load-bearing even though correctness information remains linearly present in other directions. The AUC decay across INLP rounds estimates how many directions carry the signal. 2026-12-03 rerun with 16 rounds, one process per layer; rounds 0-8 reproduce docs/probe_on_erased_activations_27b_property_5layer.json.",
+ "layers": [
+  15,
+  30,
+  40,
+  45,
+  53
+ ],
+ "method": "probe_on_erased_activations_inlp",
+ "model_key": "gemma3_27b",
+ "representation_type": "raw_direction",
+ "rounds": 16,
+ "schema_version": 1,
+ "script": "scripts/stage2_probe_on_erased_check.py",
+ "split_family": "s1",
+ "target_variable": "free_form_correctness",
+ "task": "infer_property",
+ "by_layer": {
+  "L15": {
+   "after_first_erasure_test_auc": 0.7776046806710841,
+   "baseline_test_auc": 0.7859438883406176,
+   "rounds": [
+    {
+     "best_c": 0.01,
+     "round": 0,
+     "test_auc": 0.7859438883406176,
+     "val_auc": 0.758420709324192
+    },
+    {
+     "best_c": 0.01,
+     "round": 1,
+     "test_auc": 0.7776046806710841,
+     "val_auc": 0.7489261600593995
+    },
+    {
+     "best_c": 1.0,
+     "round": 2,
+     "test_auc": 0.7067319892852106,
+     "val_auc": 0.6767030511626615
+    },
+    {
+     "best_c": 1.0,
+     "round": 3,
+     "test_auc": 0.7007965599887214,
+     "val_auc": 0.6744599573933621
+    },
+    {
+     "best_c": 1.0,
+     "round": 4,
+     "test_auc": 0.7196866629070915,
+     "val_auc": 0.6897383230748946
+    },
+    {
+     "best_c": 1.0,
+     "round": 5,
+     "test_auc": 0.7085031016495136,
+     "val_auc": 0.6803825576473364
+    },
+    {
+     "best_c": 1.0,
+     "round": 6,
+     "test_auc": 0.724377907796419,
+     "val_auc": 0.6946425969231624
+    },
+    {
+     "best_c": 1.0,
+     "round": 7,
+     "test_auc": 0.7113386437332581,
+     "val_auc": 0.6829587326259983
+    },
+    {
+     "best_c": 1.0,
+     "round": 8,
+     "test_auc": 0.7276575496968843,
+     "val_auc": 0.6980375965415067
+    },
+    {
+     "best_c": 1.0,
+     "round": 9,
+     "test_auc": 0.7127484844212604,
+     "val_auc": 0.6846015862992595
+    },
+    {
+     "best_c": 1.0,
+     "round": 10,
+     "test_auc": 0.7303979275341885,
+     "val_auc": 0.7009069523763263
+    },
+    {
+     "best_c": 1.0,
+     "round": 11,
+     "test_auc": 0.7128824192866206,
+     "val_auc": 0.6848114968530765
+    },
+    {
+     "best_c": 1.0,
+     "round": 12,
+     "test_auc": 0.7328721979416325,
+     "val_auc": 0.7038092693724889
+    },
+    {
+     "best_c": 1.0,
+     "round": 13,
+     "test_auc": 0.7130868461863809,
+     "val_auc": 0.685408267353184
+    },
+    {
+     "best_c": 1.0,
+     "round": 14,
+     "test_auc": 0.7348900324263359,
+     "val_auc": 0.7060939982929588
+    },
+    {
+     "best_c": 1.0,
+     "round": 15,
+     "test_auc": 0.7129300014098408,
+     "val_auc": 0.6858888063896078
+    },
+    {
+     "best_c": 1.0,
+     "round": 16,
+     "test_auc": 0.7358910193148175,
+     "val_auc": 0.7078964533790395
+    }
+   ]
+  },
+  "L30": {
+   "after_first_erasure_test_auc": 0.8410140279148456,
+   "baseline_test_auc": 0.8560535034541098,
+   "rounds": [
+    {
+     "best_c": 0.01,
+     "round": 0,
+     "test_auc": 0.8560535034541098,
+     "val_auc": 0.8552675405422284
+    },
+    {
+     "best_c": 0.01,
+     "round": 1,
+     "test_auc": 0.8410140279148456,
+     "val_auc": 0.8386082756802142
+    },
+    {
+     "best_c": 1.0,
+     "round": 2,
+     "test_auc": 0.814343366699563,
+     "val_auc": 0.8000732084741411
+    },
+    {
+     "best_c": 1.0,
+     "round": 3,
+     "test_auc": 0.8126409840688003,
+     "val_auc": 0.7966053473412488
+    },
+    {
+     "best_c": 1.0,
+     "round": 4,
+     "test_auc": 0.8199298604257719,
+     "val_auc": 0.8037995545038824
+    },
+    {
+     "best_c": 1.0,
+     "round": 5,
+     "test_auc": 0.8169568588749472,
+     "val_auc": 0.8004010852896071
+    },
+    {
+     "best_c": 1.0,
+     "round": 6,
+     "test_auc": 0.821889538982095,
+     "val_auc": 0.8059298864054292
+    },
+    {
+     "best_c": 1.0,
+     "round": 7,
+     "test_auc": 0.817506696743268,
+     "val_auc": 0.8011036784656058
+    },
+    {
+     "best_c": 1.0,
+     "round": 8,
+     "test_auc": 0.823079092062597,
+     "val_auc": 0.8080428703273217
+    },
+    {
+     "best_c": 1.0,
+     "round": 9,
+     "test_auc": 0.8178327224023686,
+     "val_auc": 0.8018253544192243
+    },
+    {
+     "best_c": 1.0,
+     "round": 10,
+     "test_auc": 0.8241470463837587,
+     "val_auc": 0.8095937797084152
+    },
+    {
+     "best_c": 1.0,
+     "round": 11,
+     "test_auc": 0.8181675595657691,
+     "val_auc": 0.8024741688582948
+    },
+    {
+     "best_c": 1.0,
+     "round": 12,
+     "test_auc": 0.8244131538136191,
+     "val_auc": 0.8103397428335496
+    },
+    {
+     "best_c": 1.0,
+     "round": 13,
+     "test_auc": 0.8186486677005498,
+     "val_auc": 0.8027274493612474
+    },
+    {
+     "best_c": 1.0,
+     "round": 14,
+     "test_auc": 0.82495241787678,
+     "val_auc": 0.8111013191403729
+    },
+    {
+     "best_c": 1.0,
+     "round": 15,
+     "test_auc": 0.8186292823910899,
+     "val_auc": 0.8031837012261553
+    },
+    {
+     "best_c": 1.0,
+     "round": 16,
+     "test_auc": 0.8251145495559001,
+     "val_auc": 0.8115454274195227
+    }
+   ]
+  },
+  "L40": {
+   "after_first_erasure_test_auc": 0.870641829973213,
+   "baseline_test_auc": 0.8902262794304243,
+   "rounds": [
+    {
+     "best_c": 0.01,
+     "round": 0,
+     "test_auc": 0.8902262794304243,
+     "val_auc": 0.875762443705806
+    },
+    {
+     "best_c": 0.01,
+     "round": 1,
+     "test_auc": 0.870641829973213,
+     "val_auc": 0.8585601870806127
+    },
+    {
+     "best_c": 1.0,
+     "round": 2,
+     "test_auc": 0.8472790074721557,
+     "val_auc": 0.8379733396248673
+    },
+    {
+     "best_c": 1.0,
+     "round": 3,
+     "test_auc": 0.8403760750035245,
+     "val_auc": 0.8368769473107162
+    },
+    {
+     "best_c": 1.0,
+     "round": 4,
+     "test_auc": 0.848170731707317,
+     "val_auc": 0.8411115891443284
+    },
+    {
+     "best_c": 1.0,
+     "round": 5,
+     "test_auc": 0.8467185957986747,
+     "val_auc": 0.8397306899638468
+    },
+    {
+     "best_c": 1.0,
+     "round": 6,
+     "test_auc": 0.848082616664317,
+     "val_auc": 0.8410161752562296
+    },
+    {
+     "best_c": 1.0,
+     "round": 7,
+     "test_auc": 0.8485549132947977,
+     "val_auc": 0.8404610399072925
+    },
+    {
+     "best_c": 1.0,
+     "round": 8,
+     "test_auc": 0.8474288030452558,
+     "val_auc": 0.8405616581892872
+    },
+    {
+     "best_c": 1.0,
+     "round": 9,
+     "test_auc": 0.8498977865501198,
+     "val_auc": 0.8413162953042491
+    },
+    {
+     "best_c": 1.0,
+     "round": 10,
+     "test_auc": 0.8465547018186945,
+     "val_auc": 0.8394843486527559
+    },
+    {
+     "best_c": 1.0,
+     "round": 11,
+     "test_auc": 0.8513604962639222,
+     "val_auc": 0.8415539626255125
+    },
+    {
+     "best_c": 1.0,
+     "round": 12,
+     "test_auc": 0.8460577329761737,
+     "val_auc": 0.8372915640244536
+    },
+    {
+     "best_c": 1.0,
+     "round": 13,
+     "test_auc": 0.8523350486395037,
+     "val_auc": 0.8416944812607124
+    },
+    {
+     "best_c": 1.0,
+     "round": 14,
+     "test_auc": 0.8470023262371351,
+     "val_auc": 0.8373349339735894
+    },
+    {
+     "best_c": 1.0,
+     "round": 15,
+     "test_auc": 0.8490289722261385,
+     "val_auc": 0.8402910297066803
+    },
+    {
+     "best_c": 1.0,
+     "round": 16,
+     "test_auc": 0.8458585929789934,
+     "val_auc": 0.8377894510405318
+    }
+   ]
+  },
+  "L45": {
+   "after_first_erasure_test_auc": 0.876873325814183,
+   "baseline_test_auc": 0.8968102354433948,
+   "rounds": [
+    {
+     "best_c": 0.01,
+     "round": 0,
+     "test_auc": 0.8968102354433948,
+     "val_auc": 0.881856788958358
+    },
+    {
+     "best_c": 0.01,
+     "round": 1,
+     "test_auc": 0.876873325814183,
+     "val_auc": 0.8621286664954999
+    },
+    {
+     "best_c": 1.0,
+     "round": 2,
+     "test_auc": 0.860742986042577,
+     "val_auc": 0.849360553469943
+    },
+    {
+     "best_c": 1.0,
+     "round": 3,
+     "test_auc": 0.8582810517411532,
+     "val_auc": 0.846024536982423
+    },
+    {
+     "best_c": 1.0,
+     "round": 4,
+     "test_auc": 0.8563425207951502,
+     "val_auc": 0.8465484459679826
+    },
+    {
+     "best_c": 1.0,
+     "round": 5,
+     "test_auc": 0.8589278161567742,
+     "val_auc": 0.8465536503618789
+    },
+    {
+     "best_c": 1.0,
+     "round": 6,
+     "test_auc": 0.8573311715776117,
+     "val_auc": 0.8450617241116098
+    },
+    {
+     "best_c": 1.0,
+     "round": 7,
+     "test_auc": 0.8601085577329762,
+     "val_auc": 0.8461754644054152
+    },
+    {
+     "best_c": 1.0,
+     "round": 8,
+     "test_auc": 0.8582651910334133,
+     "val_auc": 0.8449107966886177
+    },
+    {
+     "best_c": 1.0,
+     "round": 9,
+     "test_auc": 0.8573470322853517,
+     "val_auc": 0.847722904190578
+    },
+    {
+     "best_c": 1.0,
+     "round": 10,
+     "test_auc": 0.8564094882278304,
+     "val_auc": 0.845599511480893
+    },
+    {
+     "best_c": 1.0,
+     "round": 11,
+     "test_auc": 0.8597525729592556,
+     "val_auc": 0.8466299814723578
+    },
+    {
+     "best_c": 1.0,
+     "round": 12,
+     "test_auc": 0.8572712533483716,
+     "val_auc": 0.8445794502772208
+    },
+    {
+     "best_c": 1.0,
+     "round": 13,
+     "test_auc": 0.8584008881996332,
+     "val_auc": 0.8480108806528391
+    },
+    {
+     "best_c": 1.0,
+     "round": 14,
+     "test_auc": 0.8552322712533484,
+     "val_auc": 0.8446852729531119
+    },
+    {
+     "best_c": 1.0,
+     "round": 15,
+     "test_auc": 0.8598265895953758,
+     "val_auc": 0.8468659139956561
+    },
+    {
+     "best_c": 1.0,
+     "round": 16,
+     "test_auc": 0.856832440434231,
+     "val_auc": 0.8444666884094678
+    }
+   ]
+  },
+  "L53": {
+   "after_first_erasure_test_auc": 0.8877044268997603,
+   "baseline_test_auc": 0.9021782038629635,
+   "rounds": [
+    {
+     "best_c": 0.01,
+     "round": 0,
+     "test_auc": 0.9021782038629635,
+     "val_auc": 0.8762395131462989
+    },
+    {
+     "best_c": 0.01,
+     "round": 1,
+     "test_auc": 0.8877044268997603,
+     "val_auc": 0.857340624110916
+    },
+    {
+     "best_c": 1.0,
+     "round": 2,
+     "test_auc": 0.8716216692513745,
+     "val_auc": 0.8483691164327002
+    },
+    {
+     "best_c": 1.0,
+     "round": 3,
+     "test_auc": 0.8694734245030311,
+     "val_auc": 0.8461338292542451
+    },
+    {
+     "best_c": 1.0,
+     "round": 4,
+     "test_auc": 0.871248061469054,
+     "val_auc": 0.8461598512237265
+    },
+    {
+     "best_c": 1.0,
+     "round": 5,
+     "test_auc": 0.8727671648103763,
+     "val_auc": 0.8453306177962514
+    },
+    {
+     "best_c": 1.0,
+     "round": 6,
+     "test_auc": 0.8728676159593967,
+     "val_auc": 0.8448830399211709
+    },
+    {
+     "best_c": 1.0,
+     "round": 7,
+     "test_auc": 0.8736624136472578,
+     "val_auc": 0.8453323525942168
+    },
+    {
+     "best_c": 1.0,
+     "round": 8,
+     "test_auc": 0.8735707740025377,
+     "val_auc": 0.8448500787598276
+    },
+    {
+     "best_c": 1.0,
+     "round": 9,
+     "test_auc": 0.873752290991118,
+     "val_auc": 0.8442567778556509
+    },
+    {
+     "best_c": 1.0,
+     "round": 10,
+     "test_auc": 0.8737663893979981,
+     "val_auc": 0.8443920920969544
+    },
+    {
+     "best_c": 1.0,
+     "round": 11,
+     "test_auc": 0.873838643733258,
+     "val_auc": 0.8442533082597201
+    },
+    {
+     "best_c": 1.0,
+     "round": 12,
+     "test_auc": 0.8741805301000987,
+     "val_auc": 0.8442099383105843
+    },
+    {
+     "best_c": 1.0,
+     "round": 13,
+     "test_auc": 0.873806922317778,
+     "val_auc": 0.8428064867565523
+    },
+    {
+     "best_c": 1.0,
+     "round": 14,
+     "test_auc": 0.8731583956012972,
+     "val_auc": 0.8441093200285894
+    },
+    {
+     "best_c": 1.0,
+     "round": 15,
+     "test_auc": 0.8725874101226562,
+     "val_auc": 0.8429678229673374
+    },
+    {
+     "best_c": 1.0,
+     "round": 16,
+     "test_auc": 0.8729292964894966,
+     "val_auc": 0.8439948233628711
+    }
+   ]
+  }
+ }
+}

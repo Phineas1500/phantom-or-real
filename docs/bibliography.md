@@ -16,6 +16,11 @@ sections; add new sources here FIRST, then cite.
 - **2605.23315** — coins "epiphenomenal correctness" (cross-model CKA
   convergence; top-PC ablation 1.5–5.5%). Cite at first use of the word.
   [L1]
+- **2610.25464 Nwadike et al.** — "On Reasoning Correctness Directions":
+  3M-parameter model on ChainSearch; on-track status decodable, probe /
+  mean-difference / optimised directions all fail to improve reasoning.
+  Fourth readable-but-unsteerable entry; bib key `reasoningdirs2026`;
+  cited in §4 block 1. [arXiv abstract 2026-12-03; UNV]
 
 ## B. Diff-in-means / steering-for-reasoning lineage (§4 block 2)
 
@@ -77,6 +82,15 @@ sections; add new sources here FIRST, then cite.
   null-space vocabulary (ICLR'26 oral). [L1]
 - **2506.11673** — mean-projection/LEACE over INLP (ACL'25 Findings) →
   item-D operation choice. [L1]
+- **2606.00926 Jiang** — "Refit the Probe: Single-Direction Ablation Is
+  Not a Necessity Test": a refit probe recovers after the probe's whole
+  row space is deleted, so neither a large nor a near-zero task drop
+  shows necessity; INLP scored against matched-dimension random
+  subspaces reverses inertness conclusions. The foil for item D, which
+  meets the control half and not the convergence half (refit AUC
+  0.71–0.87 behind the 9-direction stack). Bib key `refitprobe2026`;
+  cited in §3 methods bar, §erasure, limits. [arXiv abstract
+  2026-12-03; UNV]
 - **2311.17030 Makelov, Lange & Nanda** — subspace-patching illusions;
   **2401.12631 Wu et al.** — counterpoint. [L1]
 - **2504.05419**, **2602.06022 CORAL** — correlational correctness
@@ -109,6 +123,24 @@ sections; add new sources here FIRST, then cite.
   (ii) for the explicit probing-vs-Jacobian reading distinction; (iii)
   for the cheap replication recipe our J-aware F(i)-analog would use.
   [WebFetch summary 2026-07-07; UNV — verify quotes before camera-ready]
+- **2610.21708 Zavattari, Tommasi & Prencipe** — "Human Interventions as
+  Labels": agent over-asking, five eligible models; in four families
+  the belief "the request is unambiguous" is decodable, causally inert
+  and orthogonal to the decision; a learned direction flips 72–100% of
+  held-out over-asks. One behaviour, no erasure test. Bib key
+  `interventionlabels2026`; cited in §4 block 5. [arXiv abstract
+  2026-12-03; UNV]
+- **2609.18080 Tiwari et al.** — "Decodability is Not Causality"
+  (Gemma2-9B): probe-aligned and gradient-sensitive SAE feature
+  rankings overlap ~12%; shared features flip the output up to 27% vs
+  6% probe-only and 1% random. Bib key `decodnotcausal2026`; cited in
+  §4 block 5. [arXiv abstract 2026-12-03; UNV]
+- **2606.29490 Kumaran** — "Reported Confidence in LLMs Tracks
+  Commitment More Than Correctness": verbal confidence predicts
+  commit / abstain better than correctness; in Gemma 3 and 4 the two
+  are approximately orthogonal. Bib key `kumaran2026`; cited in the
+  discussion's verbal-channel paragraph. [arXiv abstract 2026-12-03;
+  UNV]
 
 ## F. Task, tooling, and infrastructure
 

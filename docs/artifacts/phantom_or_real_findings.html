@@ -198,7 +198,7 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
   <h1>Phantom or Real?</h1>
   <p class="lede">A language model's insides predict whether it is about to answer correctly. We spent the year asking whether that signal does anything, and what actually decides the answer.</p>
   <div class="answer">
-    <p><strong>The short answer.</strong> The signal is a <span class="g">gauge</span>: an accurate readout that the model doesn't use. Deleting it entirely changes nothing.</p>
+    <p><strong>The short answer.</strong> The signal is a <span class="g">gauge</span>: an accurate readout that the model doesn't use. Deleting the directions a probe reads changes nothing.</p>
     <p>The answer is decided by a different internal variable, the <span class="l">lever</span>: which concept or candidate the model has settled on. We can write to that variable directly. One fixed vector added at the right words repairs a third to two-thirds of the mistakes that are fixable at all, on logic puzzles and on real reading questions, in two different models.</p>
     <p>What we could not do is use this blind. Without being told which answers are wrong and where to write, the gains shrink to a few points, and a one-sentence instruction in the prompt does as well.</p>
   </div>
@@ -241,12 +241,13 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
     </div>
 
     <div class="finding">
-      <h3>Deleting the gauge costs nothing <span class="num">+0.05 vs −0.38</span></h3>
-      <p>Months of attempts to push the gauge toward "correct" never fixed anything. So we ran the decisive test the other way: erase every direction the probes can read, at all five readable layers and every word. Accuracy didn't move. Erasing a random block of the same size wrecked the model. The gauge reports on the computation without taking part in it.</p>
+      <h3>Deleting what the probe reads costs nothing <span class="num">+0.05 vs −0.38</span></h3>
+      <p>Months of attempts to push the gauge toward "correct" never fixed anything. So we ran the test the other way: erase the direction the probe reads, and the eight next-best directions behind it, at all five readable layers and every word. Accuracy didn't move. Erasing a random block of the same size wrecked the model. The directions the probe uses report on the computation without taking part in it.</p>
+      <p>One caveat, found in December. A fresh probe trained after this erasure can still read correctness almost as well (0.71 to 0.87, against 0.79 to 0.90 before). The information survives because it mostly sits along a different direction, the difference between the average "right" state and the average "wrong" state, which the probe's own direction barely overlaps. Removing that one direction does leave a fresh probe at chance. We have not yet tested whether the model's answers survive it, so the result so far is that the model doesn't need the directions our probes used, not that it needs no readable trace of correctness.</p>
     </div>
     <figure>
       <div class="chart"><svg viewBox="0 0 620 104" role="img" aria-label="bar chart"><line class="grid" x1="281.2" x2="281.2" y1="22" y2="98"/><text class="tick" x="281.2" y="14" text-anchor="middle">−0.40</text><line class="grid" x1="363.8" x2="363.8" y1="22" y2="98"/><text class="tick" x="363.8" y="14" text-anchor="middle">−0.20</text><line class="zero" x1="446.2" x2="446.2" y1="22" y2="98"/><text class="tick" x="446.2" y="14" text-anchor="middle">0</text><line class="grid" x1="528.8" x2="528.8" y1="22" y2="98"/><text class="tick" x="528.8" y="14" text-anchor="middle">+0.20</text><text class="lab" x="0" y="47">Erase the whole readable gauge</text><rect class="b-gauge" x="446.2" y="37" width="20.6" height="14" rx="1.5"/><path class="ci" d="M417.4 44H528.8M417.4 39V49M528.8 39V49"/><text x="534.8" y="48">+0.05</text><text class="lab" x="0" y="77">Erase a random block, same size</text><rect class="b-neg" x="289.5" y="67" width="156.8" height="14" rx="1.5"/><text x="452.2" y="78">−0.38</text></svg></div>
-      <figcaption>Change in the probability of a correct answer after erasure, Gemma 3 27B. Whisker is the 95% interval. A similar paper (arXiv 2605.05715) found that erasure hurt; ours, deleting the whole readable signal, found no cost.</figcaption>
+      <figcaption>Change in the probability of a correct answer after erasure, Gemma 3 27B. Whisker is the 95% interval. A similar paper (arXiv 2605.05715) found that a more complete kind of erasure hurt; ours, deleting the probes' directions, found no cost. The two have not been compared directly.</figcaption>
     </figure>
 
     <div class="finding">
@@ -497,7 +498,7 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
 <section class="stack-lg" aria-labelledby="mean-h">
   <h2 id="mean-h" class="col">What it adds up to</h2>
   <div class="takeaways">
-    <div class="tg"><h3>The gauge is real and idle</h3><p>Models carry an accurate prediction of their own success. It is a readout. Removing it doesn't affect the answer, and pushing on it doesn't fix the answer.</p></div>
+    <div class="tg"><h3>The gauge is real and idle</h3><p>Models carry an accurate prediction of their own success. It is a readout. Removing the directions that read it doesn't affect the answer, and pushing on them doesn't fix the answer.</p></div>
     <div class="tl"><h3>The lever is real and small</h3><p>What the model commits to is decided by a compact variable that attention heads write and read. A single fixed vector controls it across puzzles, three reading tasks and two models.</p></div>
     <div class="tn"><h3>Aim is the open problem</h3><p>The fix works when someone knows the answer is wrong and where to write. Without that, the gains are a few points, and a plain prompt instruction or an existing decoding method matches them.</p></div>
   </div>
@@ -519,7 +520,8 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
       <ul class="plain">
         <li>Fold the real-text, table and neuron results into the paper draft, which currently stops at the puzzles.</li>
         <li>Add the related work published since August. The December 2 literature sweep lists what to cite.</li>
-        <li>Run the readability test on Qwen's lever neurons, the one Gemma's neurons failed.</li>
+        <li>Run the stricter erasure test from part 1: remove the one direction that carries the readable signal and see whether the answers survive.</li>
+        <li>Finish the readability test on Qwen's lever neurons, the one Gemma's neurons failed (running).</li>
       </ul>
     </div>
   </div>

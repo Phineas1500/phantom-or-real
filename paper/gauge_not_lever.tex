@@ -30,10 +30,13 @@ correctly (probe AUC up to $0.94$), and recent work shows this readout
 resists steering --- but why, and what \emph{does} causally control
 correctness? On depth-controlled ontology-reasoning tasks with
 Gemma~3~27B, we first show the readout is not necessary: deleting
-everything linearly readable about correctness --- the full rank-9 INLP
-subspace at all five readable layers, every token --- has no
+the probe's direction and the eight that iterative nullspace projection
+finds behind it --- a rank-9 stack at each of five readable layers,
+every token --- has no
 detectable cost ($+0.05$ $[-0.07,+0.20]$; MDE $\approx 0.13$), while matched-rank random subspaces are
-catastrophic ($-0.38$). Correctness can instead be repaired through a
+catastrophic ($-0.38$). Correctness stays decodable behind the stack
+(a probe refit after the erasure reads at $0.71$--$0.87$), so the claim is non-necessity
+of the erased directions, not of all decodable information. Correctness can instead be repaired through a
 compact channel at concept-mention tokens: a rank-8 basis repairs
 held-out failures ($+0.25$), passing random-subspace and matched-noise
 specificity controls. A natural correct-minus-incorrect class-mean
@@ -87,8 +90,8 @@ row-cluster bootstrap confidence intervals, and every causal experiment
 was pre-registered with branch-complete decision rules before
 unblinding. Our answer, compressed to a sentence: \emph{in a model that
 visibly predicts its own failures, the readable correctness signal and
-the causal repair channel are different objects --- the entire readable
-subspace can be deleted without behavioral cost, while repair flows
+the causal repair channel are different objects --- the directions
+probes read can be deleted without behavioral cost, while repair flows
 through an identified low-rank channel that carries the label-specific
 content of natural success yet is itself not decodably privileged
 relative to random subspaces of its rank
@@ -96,8 +99,9 @@ relative to random subspaces of its rank
 
 Concretely, we contribute:
 \textbf{(i)}~a readable-stack erasure result with destructive
-matched-rank controls and a stated variance mechanism: nothing linearly
-readable about correctness is necessary (Section~\ref{sec:erasure});
+matched-rank controls and a stated variance mechanism: the nine leading
+probe directions at each readable layer are not necessary, with the
+decodability that survives them stated (Section~\ref{sec:erasure});
 \textbf{(ii)}~a localized, compact causal channel --- rank~8 at
 concept-mention tokens --- that survives fresh-row and specificity
 guards (Sections~\ref{sec:lever}--\ref{sec:specificity});
@@ -157,10 +161,14 @@ amplitude is ever fit on a row it is tested on
 class-balanced logistic regressions on residual-stream activations at
 the final prompt token, trained on held-out splits of the stage-1
 dataset at five layers (L15--L53 in Gemma~3~27B). The \emph{readable
-subspace} is constructed by iterative nullspace projection: at each
-layer we run INLP until probe AUC collapses to chance, orthonormalize
-the accumulated directions across all five layers, and obtain a rank-9
-stack --- everything any linear probe in our battery can read.
+stack} is constructed by iterative nullspace projection: at each
+layer we fit the probe, project its direction out and refit, for eight
+rounds after the first, and orthonormalize the nine directions into a
+rank-9 stack per layer. The stack holds the leading readable
+directions, not all decodable information: test AUC falls by
+$0.03$--$0.09$ over the first three rounds and then stays flat, and a
+probe refit after all nine projections still reads at $0.71$--$0.87$
+across the five layers ($0.79$--$0.90$ before any projection).
 
 \paragraph{The erasure family.} Erasure is a mean-projection clamp: at
 every token position, through prompt processing and decoding, the
@@ -264,11 +272,15 @@ configurations null, concluding \emph{entanglement} from a destructive
 LEACE erasure \citep{decodable2026}, and detection-without-correction
 across seven model families \citep{detection2026};
 \citet{epiphenomenal2026} coins ``epiphenomenal correctness'' from
-cross-model convergence with small ablation effects. All three stop
+cross-model convergence with small ablation effects; and
+\citet{reasoningdirs2026} find on-track status linearly decodable in a
+3M-parameter model trained on a search task, while probe,
+mean-difference and optimised directions all fail to improve its
+reasoning. All four stop
 where our contribution starts: none localizes the causal variable or
-demonstrates repair, and our harmless full-stack erasure with
-destructive matched-rank controls adjudicates the entanglement account
-directly (Section~\ref{sec:erasure}). Correlational correctness probing
+demonstrates repair, and our harmless readable-stack erasure with
+destructive matched-rank controls bears on the entanglement account
+without settling it (Section~\ref{sec:erasure}). Correlational correctness probing
 supplies the readable half as background
 \citep{midreasoning2026, intermediate2025, coral2026}.
 
@@ -288,7 +300,10 @@ demanded by causal-abstraction critiques \citep{vacuity2025} (fixed
 linear PCA bases, no trained alignment maps), the
 harmless-versus-pernicious vocabulary of \citet{nullspace2026} for the
 probe readout, mean-projection over INLP for the erasure operation
-\citep{erasechoice2025}, and the subspace-illusion discipline of
+\citep{erasechoice2025}, the refit criterion of \citet{refitprobe2026}
+for erasure-based necessity claims (which our erasure meets in its
+controls and not in its depth; Section~\ref{sec:erasure}), and the
+subspace-illusion discipline of
 \citet{makelov2023} (with \citet{wu2024} as counterpoint) via fresh-row
 and basis-provenance guards. Steering-rigor critiques
 \citep{axbench2025, tan2024, pres2024, ali2025, brumley2024} function
@@ -298,8 +313,18 @@ here as the checklist our controls answer (Table~\ref{tab:controls}).
 reports the same structural phenomenon on a different variable and
 model family: a small privileged subspace is causally dominant while
 decodable-but-inert content lives elsewhere \citep{workspace2026},
-independently replicated on a relative of our second model. We cite
-this as convergence on the anatomy --- not prior art on correctness,
+independently replicated on a relative of our second model. Two
+further results find the anatomy on other variables. In agents that ask
+needless clarifying questions, the belief that the request is
+unambiguous is decodable, causally inert and orthogonal to the decision
+in four of five model families, while a separately learned direction
+flips most held-out cases \citep{interventionlabels2026}; that work
+covers one behaviour and has no erasure test. At the level of
+sparse-autoencoder features, the features a truth probe weights and the
+features that drive the output overlap by about $12\%$, and ablating
+the shared ones flips the output far more often than the probe-only
+ones \citep{decodnotcausal2026}. We cite
+these as convergence on the anatomy --- not prior art on correctness,
 repair, or the label battery.
 
 \section{Results}\label{sec:results}
@@ -333,14 +358,14 @@ worth causally.
 \subsection{The gauge is not necessary}\label{sec:erasure}
 
 \paragraph{Design.} If the readable correctness signal participates in
-producing correct answers, deleting it should hurt. We deleted it
-completely. By iterative nullspace projection at each of the five
-readable layers --- run to probe collapse, then orthonormalized across
-layers (Section~\ref{sec:methods}) --- we constructed the full
-rank-9 INLP-reachable correctness subspace --- every direction any
-linear probe in our battery can read, at all five readable layers ---
-and applied a mean-projection clamp at \emph{every} token position,
-through both prompt processing and decoding. As controls, we applied
+producing correct answers, deleting the directions that carry it should
+hurt. We deleted the nine leading ones at every readable layer. By
+iterative nullspace projection at each of the five readable layers ---
+the probe's direction and the eight that successive refits find behind
+it, orthonormalized per layer (Section~\ref{sec:methods}) --- we
+constructed a rank-9 readable stack and applied a mean-projection clamp
+at \emph{every} token position, through both prompt processing and
+decoding. As controls, we applied
 the \emph{identical} estimator and clamp to matched-rank random stacks.
 Sixteen balanced rows (8 naturally correct, 8 incorrect), six
 conditions, $k{=}8$ sampled generations each.
@@ -386,23 +411,35 @@ $3\times$ the MDE, so readable~$\ll$~random stands even where
 readable~$=$~zero is only bounded. \emph{Predictability in retrospect}:
 given the variance telemetry, the null follows from the readable
 stack's low within-run variance --- the experiment discriminates the
-load-bearing-readout account (and the rival entanglement account,
-which predicted damage) rather than surprising an informed reader who
+load-bearing-readout account (and the form of the entanglement account
+in which removing probe directions is itself destructive) rather than
+surprising an informed reader who
 has already seen the telemetry; we state it as such.
 
-\paragraph{What this adjudicates.} The nearest rival account holds that
-readable correctness is \emph{entangled} with task computation ---
-their LEACE-style erasure damaged accuracy by $3.6$pp, and they
-conclude the signal cannot be removed cleanly
-\citep{decodable2026}. Our strictly larger erasure is free while
-matched-rank controls destroy, which excludes the
-destruction-on-removal form of entanglement in our setting. The weak,
-redundant-carrier form survives, and we say so: retrained probes still
-decode correctness after the scrub (information is redundant), yet no
-readable axis is load-bearing. Readability here is a gauge on the
-dashboard --- which is precisely why months of steering it, by us
-\citep[replicating]{detection2026, epiphenomenal2026}, repaired
-nothing.
+\paragraph{What this adjudicates, and what it does not.} The nearest
+rival account holds that readable correctness is \emph{entangled} with
+task computation --- their LEACE erasure damaged accuracy by $3.6$pp,
+and they conclude the signal cannot be removed cleanly
+\citep{decodable2026}. Our erasure is higher-rank than theirs and less
+complete. Refit probes plateau rather than fail: after all nine
+projections a new probe still decodes correctness at AUC
+$0.71$--$0.87$ ($0.79$--$0.90$ before any), and the plateau holds
+through sixteen rounds. The reason is geometric. The probe's direction
+is nearly orthogonal to the difference of the class means (cosine
+$\le 0.02$ at every layer), and the class-mean difference is what
+carries the linear information: removing that one direction brings a
+refit probe to chance (test AUC $0.49$--$0.52$), the condition LEACE
+enforces. So the two results are not yet in conflict. Ours shows that
+the directions a probe reads can be removed at no cost while
+matched-rank random stacks destroy: no direction a probe in our battery
+reads is load-bearing, which is why months of steering those
+directions, by us \citep[replicating]{detection2026,
+epiphenomenal2026}, repaired nothing. It does not show that the model
+can do without the information. That is the limit
+\citet{refitprobe2026} names: while a refit probe recovers, a near-zero
+task drop does not establish that the variable was unneeded. Erasing
+the class-mean direction under our controls is the test that would, and
+it is unrun.
 
 % FIG 1 anchor: erasure forest plot + variance inset (item D pooled +
 % telemetry). Data frozen in
@@ -410,7 +447,7 @@ nothing.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_erasure}
-\caption{\textbf{Deleting everything readable costs nothing; deleting
+\caption{\textbf{Deleting the readable stack costs nothing; deleting
 matched-rank random subspaces is catastrophic.} Pooled $\Delta
 P(\text{strong})$ with row-cluster bootstrap 95\% CIs; 16 balanced rows,
 $k{=}8$. Inset: within-run projection variance per stack (log scale) ---
@@ -837,7 +874,10 @@ strongly as ordinary failures ($+0.62$ vs.\ $+0.50$; difference CI
 spans zero, MDE $0.23$ --- an eighth confirmed registered
 prediction). Gauge and lever both live on the
 objective-correctness side; the self-report channel is causally
-bypassed by both. And
+bypassed by both. This agrees with \citet{kumaran2026}, where verbal
+confidence tracks the decision to commit or abstain more than
+correctness, the two lying in approximately orthogonal directions in
+Gemma's activations. And
 the gauge, causally inert as a lever, has a real causal \emph{job}
 in the one role its nature permits: as the
 \emph{selector} in the closed answer-free repair loop, capturing
@@ -864,7 +904,12 @@ repair (every pre-named answer-free position policy fails).
 Quantitative claims rest on $n{=}13$--$57$ row sets with MDEs of
 $0.10$--$0.16$ on nulls; positive results are one task family, one
 model (with the stated Qwen and subtype scope); brittleness and
-entropy telemetry are unrun. The closed loop is an existence proof,
+entropy telemetry are unrun. The erasure removes nine probe directions
+per layer and leaves correctness decodable; the complete erasure (the
+class-mean direction, after which a refit probe is at chance) is
+unrun against matched controls, so non-necessity is shown for the
+directions probes read and not for the information
+\citep{refitprobe2026}. The closed loop is an existence proof,
 not a method: it closes because candidate addresses are enumerable
 from the prompt, a property most tasks lack. Rows are independently
 generated ontologies (no shared templates beyond the generation

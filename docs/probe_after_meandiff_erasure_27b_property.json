@@ -1,0 +1,80 @@
+{
+ "script": "scripts/stage2_meandiff_refit_check.py",
+ "created": "2026-12-03",
+ "model_key": "gemma3_27b",
+ "task": "infer_property",
+ "split_family": "s1",
+ "note": "Per layer: probe test AUC before and after mean-ablating the class-mean-difference direction (estimated on train), probe refit after the erasure; cosine between that direction and the baseline probe's unit direction.",
+ "by_layer": {
+  "L15": {
+   "layer": 15,
+   "n_train": 6988,
+   "n_test": 1512,
+   "baseline_test_auc": 0.7859438883406176,
+   "after_meandiff_test_auc": 0.517529606654448,
+   "after_meandiff_val_auc": 0.5134550930198669,
+   "after_best_c": 0.01,
+   "cos_meandiff_probe": 0.004805424024797498,
+   "class_mean_gap_train_before": 33.72500835993074,
+   "class_mean_gap_train_after": 8.306333042888973e-12,
+   "class_mean_gap_test_before": 35.62140164807329,
+   "class_mean_gap_test_after": 1.977825470867682
+  },
+  "L30": {
+   "layer": 30,
+   "n_train": 6988,
+   "n_test": 1512,
+   "baseline_test_auc": 0.8560535034541098,
+   "after_meandiff_test_auc": 0.48898385732412236,
+   "after_meandiff_val_auc": 0.48889382342532395,
+   "after_best_c": 0.01,
+   "cos_meandiff_probe": 0.015204660863039517,
+   "class_mean_gap_train_before": 502.54452245410323,
+   "class_mean_gap_train_after": 6.32336073174427e-11,
+   "class_mean_gap_test_before": 521.4796461669924,
+   "class_mean_gap_test_after": 33.835861974954035
+  },
+  "L40": {
+   "layer": 40,
+   "n_train": 6988,
+   "n_test": 1512,
+   "baseline_test_auc": 0.8902262794304243,
+   "after_meandiff_test_auc": 0.49531051741153254,
+   "after_meandiff_val_auc": 0.5017053064000168,
+   "after_best_c": 0.01,
+   "cos_meandiff_probe": 0.018562393405580843,
+   "class_mean_gap_train_before": 1493.1901145877732,
+   "class_mean_gap_train_after": 3.2589654479209176e-11,
+   "class_mean_gap_test_before": 1555.6085829925598,
+   "class_mean_gap_test_after": 154.74698165062506
+  },
+  "L45": {
+   "layer": 45,
+   "n_train": 6988,
+   "n_test": 1512,
+   "baseline_test_auc": 0.8968102354433948,
+   "after_meandiff_test_auc": 0.49683755110672495,
+   "after_meandiff_val_auc": 0.4916781741598374,
+   "after_best_c": 0.01,
+   "cos_meandiff_probe": 0.017213604753741583,
+   "class_mean_gap_train_before": 2344.536542393244,
+   "class_mean_gap_train_after": 4.3007304542487964e-11,
+   "class_mean_gap_test_before": 2484.5968229083164,
+   "class_mean_gap_test_after": 237.43675431423304
+  },
+  "L53": {
+   "layer": 53,
+   "n_train": 6988,
+   "n_test": 1512,
+   "baseline_test_auc": 0.9021782038629635,
+   "after_meandiff_test_auc": 0.49846415480050754,
+   "after_meandiff_val_auc": 0.4827864671880313,
+   "after_best_c": 1.0,
+   "cos_meandiff_probe": 0.019922624327151695,
+   "class_mean_gap_train_before": 3010.5862337056974,
+   "class_mean_gap_train_after": 2.535085234472516e-10,
+   "class_mean_gap_test_before": 3146.577558304679,
+   "class_mean_gap_test_after": 709.4653302118888
+  }
+ }
+}
