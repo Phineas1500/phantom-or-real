@@ -1,4 +1,4 @@
-# Item NX (+ riders NX-h, NX-r) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02)
+# Item NX (+ riders NX-h, NX-r; Qwen port NXQ) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02; NXQ 2026-12-03)
 
 Prompted by Cammarata, "Neural Networks Are Already Clean" (Goodfire,
 2026-10-15): most MLP neurons have one job, so a mechanism should be
@@ -19,6 +19,9 @@ Gemma-3-27B; the 59 WX rows, cross-fit; 8 H100 jobs, ≈ $3.2.
 | 46th (rider) | the top 8 heads' write repairs ≥ +0.18 and beats 8 random heads | **CONFIRMED** — +0.479 [+0.360, +0.597]; random +0.03 |
 | 47th (rider NX-r) | with the candidate's keys held at no-write values, less than half of the repair remains | **CONFIRMED** — +0.006 vs U +0.347 (KEYS-NEEDED) |
 | 48th (rider NX-r) | with the candidate's values held, at least half remains | **NOT, reversed** — +0.036 (VALUES-NEEDED); joint verdict CONJUNCTIVE |
+| 49th (NXQ, Qwen) | the top 8 heads' write repairs ≥ +0.18 and beats 8 random heads | **CONFIRMED** — +0.500 [+0.368, +0.632]; random +0.04 / +0.08 |
+| 50th (NXQ, Qwen) | with the candidate's keys held, less than half of the repair remains | **CONFIRMED** — +0.073 vs U +0.368 |
+| 51st (NXQ, Qwen) | with the candidate's values held, less than half remains | **CONFIRMED** — +0.104; joint verdict CONJUNCTIVE |
 
 ## Where u comes from (stage 1, exact decomposition; reconstruction 0.985 / 1.010)
 The hinted run's change at the gold mentions, projected on u, is written
@@ -74,6 +77,34 @@ not to gold. A head's output is Σ a·v: changed content at unchanged
 attention does nothing, more attention on unchanged content does a
 tenth, and the repair is the product.
 
+## The same tests on Qwen3.5-27B (item NXQ, 2026-12-03; 36 WY rows, write L31 × 2×, k = 8)
+Qwen3.5 is a hybrid: every fourth layer is full attention (24 heads), the
+other three are gated delta-rule linear attention (48 value heads), and
+sublayer outputs are added raw. A "head" is a unit of either kind. In a
+linear layer the keys side is the q and k channels of in_proj_qkv plus
+the decay and write-strength gates; the values side is the v channels.
+
+| arm | Qwen3.5-27B dP (baseline 0.024) | Gemma-3-27B dP (baseline 0.017) |
+|---|---|---|
+| U (the write) | **+0.368 [+0.253, +0.486]** | +0.356 (NX) / +0.347 (NX-r) |
+| HEAD_8 | **+0.500 [+0.368, +0.632]** | +0.479 [+0.360, +0.597] |
+| RANDOM_HEAD_8 (2 draws) | +0.038 / +0.076 | +0.034 / +0.017 |
+| HEAD_32 | +0.444 [+0.330, +0.556] | — |
+| NEURON_64 | **+0.507 [+0.389, +0.628]** (no control yet) | +0.013 [0.000, +0.038] |
+| KEYS_FROZEN | **+0.073 [+0.021, +0.135]** (19.8% retained) | +0.006 (1.8%) |
+| VALUES_FROZEN | **+0.104 [+0.035, +0.184]** (28.3% retained) | +0.036 (10.4%) |
+| BOTH_FROZEN (prefill TV 0.000 on every row) | −0.003 | +0.004 |
+
+Source decomposition (reconstruction 1.0001 / 1.0000): heads +0.73 /
++0.70 of the projection, all from the full-attention layers (linear
+heads +0.01 / −0.03); MLPs +0.27 / +0.30, the opposite sign from Gemma
+(−0.65 / −0.57). Top heads L31 h1, L27 h14, L31 h20, L27 h12, L27 h22,
+L23 h1, L19 h22 in both shards (7 of 8 shared); the top 8 carry 57% of
+the projection, the top 32 carry 97%. The head-level findings and the
+two-route reading replicate. The neuron result does not: Qwen's 64 most
+aligned neurons repair as well as its heads. That arm had no
+random-neuron control and no non-gold addresses, so it is provisional.
+
 ## Legibility (stage 4, the essay's test)
 Top-20 contexts over 2,800 texts (WF documents + 2,000 fineweb docs);
 gpt-5.4-mini explains, a separate call writes 10 positives / 10 near
@@ -95,7 +126,9 @@ their firing.
 On this mechanism the clean unit is the attention head, not the neuron:
 eight heads write the direction, attention reads it through the
 candidate's keys and values together (NX-r), and the MLPs push against
-it on net. The essay's legibility claim reproduces on random
+it on net. Both head-level findings replicate on Qwen3.5-27B (NXQ),
+where the MLPs write along the direction and the aligned neurons'
+write repairs too, pending a control. The essay's legibility claim reproduces on random
 neurons (0.63 here vs its ≈ 0.90, with a stricter protocol: separate
 explainer and tester calls), but the neurons that align with the lever
 are the illegible ones — a selection effect worth stating against

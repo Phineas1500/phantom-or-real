@@ -1476,11 +1476,106 @@
 </section>
 
 <section>
+  <div class="kicker">Part 16 · Does Part 14–15 hold on a second model? (item NXQ, 2026-12-03)</div>
+  <h2>On Qwen the heads and the two routes replicate — and the neurons do not stay inert</h2>
+  <div class="card">
+    <p>Parts 14 and 15 were Gemma-only. NXQ ran the same tests on Qwen3.5-27B at its own write (L31 × 2×, the 36 WY rows, cross-fit; four
+    Scholar A40 jobs, $0). Qwen is built differently: only every fourth layer is full attention (24 heads); the other three are gated
+    linear attention (48 value heads) that store and retrieve through a running memory, and nothing is normalized before the residual add.
+    A “head” is a unit of either kind; in a linear layer the keys side is how and how strongly a token is stored and matched, the values
+    side is what is stored.</p>
+    <figure>
+        <svg viewBox="0 0 700 330" width="100%" role="img" aria-label="The same six interventions on Gemma-3-27B and Qwen3.5-27B">
+        <line x1="282.3" y1="34" x2="282.3" y2="290" stroke="#e3e9f1"/>
+        <text x="282.3" y="306" font-size="11" text-anchor="middle" fill="#5b6b7f">0</text>
+        <line x1="386.3" y1="34" x2="386.3" y2="290" stroke="#e3e9f1"/>
+        <text x="386.3" y="306" font-size="11" text-anchor="middle" fill="#5b6b7f">+0.2</text>
+        <line x1="490.3" y1="34" x2="490.3" y2="290" stroke="#e3e9f1"/>
+        <text x="490.3" y="306" font-size="11" text-anchor="middle" fill="#5b6b7f">+0.4</text>
+        <line x1="594.3" y1="34" x2="594.3" y2="290" stroke="#e3e9f1"/>
+        <text x="594.3" y="306" font-size="11" text-anchor="middle" fill="#5b6b7f">+0.6</text>
+        <rect x="282.3" y="8" width="12" height="12" fill="var(--blue)" opacity="0.85"/><text x="300" y="18" font-size="11.5" fill="#1a2433">Gemma-3-27B (59 rows)</text>
+        <rect x="450" y="8" width="12" height="12" fill="var(--teal)" opacity="0.85"/><text x="468" y="18" font-size="11.5" fill="#1a2433">Qwen3.5-27B (36 rows)</text>
+        <text x="242" y="61" font-size="12" text-anchor="end" fill="#1a2433">the write (u)</text>
+        <rect x="282.3" y="40" width="180.7" height="14" fill="var(--blue)" opacity="0.85"/>
+        <line x1="400.2" y1="47" x2="529.1" y2="47" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="535.1" y="51" font-size="11" fill="#1a2433">+0.347</text>
+        <rect x="282.3" y="57" width="191.4" height="14" fill="var(--teal)" opacity="0.85"/>
+        <line x1="414.1" y1="64" x2="535.1" y2="64" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="541.1" y="68" font-size="11" fill="#1a2433">+0.368</text>
+        <text x="242" y="103" font-size="12" text-anchor="end" fill="#1a2433">top 8 heads, at their layers</text>
+        <rect x="282.3" y="82" width="249.0" height="14" fill="var(--blue)" opacity="0.85"/>
+        <line x1="469.6" y1="89" x2="593.0" y2="89" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="599.0" y="93" font-size="11" fill="#1a2433">+0.479</text>
+        <rect x="282.3" y="99" width="260.0" height="14" fill="var(--teal)" opacity="0.85"/>
+        <line x1="473.7" y1="106" x2="610.9" y2="106" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="616.9" y="110" font-size="11" fill="#1a2433">+0.500</text>
+        <text x="242" y="145" font-size="12" text-anchor="end" fill="#1a2433">8 random heads (2 draws)</text>
+        <rect x="282.3" y="124" width="13.2" height="14" fill="var(--blue)" opacity="0.85"/>
+        <text x="301.5" y="135" font-size="11" fill="#1a2433">+0.025</text>
+        <rect x="282.3" y="141" width="29.8" height="14" fill="var(--teal)" opacity="0.85"/>
+        <text x="318.1" y="152" font-size="11" fill="#1a2433">+0.057</text>
+        <text x="242" y="187" font-size="12" text-anchor="end" fill="#1a2433">top 64 neurons, at their layers</text>
+        <rect x="282.3" y="166" width="6.6" height="14" fill="var(--blue)" opacity="0.85"/>
+        <line x1="282.3" y1="173" x2="302.1" y2="173" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="308.1" y="177" font-size="11" fill="#1a2433">+0.013</text>
+        <rect x="282.3" y="183" width="263.6" height="14" fill="var(--teal)" opacity="0.85"/>
+        <line x1="484.5" y1="190" x2="609.1" y2="190" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="615.1" y="194" font-size="11" fill="#1a2433">+0.507</text>
+        <text x="242" y="229" font-size="12" text-anchor="end" fill="#1a2433">write, candidate's keys held</text>
+        <rect x="282.3" y="208" width="3.3" height="14" fill="var(--blue)" opacity="0.85"/>
+        <line x1="282.3" y1="215" x2="292.2" y2="215" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="298.2" y="219" font-size="11" fill="#1a2433">+0.006</text>
+        <rect x="282.3" y="225" width="37.9" height="14" fill="var(--teal)" opacity="0.85"/>
+        <line x1="293.1" y1="232" x2="352.7" y2="232" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="358.7" y="236" font-size="11" fill="#1a2433">+0.073</text>
+        <text x="242" y="271" font-size="12" text-anchor="end" fill="#1a2433">write, candidate's values held</text>
+        <rect x="282.3" y="250" width="18.7" height="14" fill="var(--blue)" opacity="0.85"/>
+        <line x1="269.1" y1="257" x2="335.2" y2="257" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="341.2" y="261" font-size="11" fill="#1a2433">+0.036</text>
+        <rect x="282.3" y="267" width="54.2" height="14" fill="var(--teal)" opacity="0.85"/>
+        <line x1="300.4" y1="274" x2="378.0" y2="274" stroke="#1a2433" stroke-width="1.4"/>
+        <text x="384.0" y="278" font-size="11" fill="#1a2433">+0.104</text>
+        <line x1="282.3" y1="34" x2="282.3" y2="290" stroke="#1a2433"/>
+        <text x="464" y="324" font-size="11.5" text-anchor="middle" fill="#5b6b7f">gold-rate gain over each model's baseline on its own fixable failures, 95% CI</text>
+        </svg>
+      <figcaption>Each model at its own write layer and its own rows. The exact split into units reconstructs the hint's effect on Qwen too
+      (1.0001 / 1.0000). Its top heads are all in full-attention layers (L31 h1, L27 h14, L31 h20, L27 h12, L27 h22, L23 h1, L19 h22 in both
+      shards); the linear-attention heads contribute nothing on net. The both-held arm matched the no-write model on 36 / 36 rows.</figcaption>
+    </figure>
+    <table style="margin-top:10px">
+      <tr><th>prediction (Qwen3.5-27B)</th><th>result</th><th>verdict</th></tr>
+      <tr><td>49th — the top 8 heads' write repairs ≥ +0.18, beats random heads</td><td class="num">+0.500 [+0.368, +0.632]; random +0.04 / +0.08</td><td class="good">CONFIRMED · FEW-HEADS-SUFFICE</td></tr>
+      <tr><td>50th — with the candidate's keys held, less than half of the repair remains</td><td class="num">+0.073 of +0.368 (20%)</td><td class="good">CONFIRMED · KEYS-NEEDED</td></tr>
+      <tr><td>51st — with the candidate's values held, less than half remains</td><td class="num">+0.104 (28%)</td><td class="good">CONFIRMED · VALUES-NEEDED</td></tr>
+    </table>
+  </div>
+  <div class="verdict">
+    <b>Reading.</b> Both head-level findings are properties of the mechanism, not of Gemma: a few attention heads just below the write
+    layer write the lever, their own write repairs more than the frozen direction in both models (+0.12 and +0.13 paired), and the write is
+    read through the candidate's keys and values together. The neuron result is the model-specific part. Gemma's MLPs push against the
+    direction (−0.6× the projection, with 22× cancellation) and its 64 most aligned neurons are inert; Qwen's MLPs write along it (+0.3×,
+    almost no cancellation) and its 64 most aligned neurons repair +0.507.
+  </div>
+  <div class="caveat">
+    Qwen's neuron arm was descriptive: it ran without a random-neuron control or wrong-candidate addresses, so it is not yet a claim that a
+    few neurons carry the lever there. The collapse under either hold is less complete on Qwen (20% and 28% retained; Gemma 2% and 10%).
+    36 rows.
+  </div>
+</section>
+
+<section>
   <div class="kicker">Part 11 · What's running and what's next</div>
   <h2>Current pipeline</h2>
   <div class="card">
     <table>
       <tr><th>Status</th><th>Work</th><th>Why</th><th>ETA</th></tr>
+      <tr>
+        <td><span class="chip done">done</span></td>
+        <td>Item NXQ — Parts 14–15 on Qwen3.5-27B (hybrid full / linear attention): exact source split, the top 8 heads' write, the keys / values holds (36 rows; 4 Scholar A40 jobs, $0)</td>
+        <td><b>49th, 50th, 51st CONFIRMED</b>: eight heads +0.500 (write +0.368), keys held +0.073, values held +0.104 — the head-level findings replicate; Qwen's top 64 neurons repair +0.507, control pending (Part 16)</td>
+        <td>—</td>
+      </tr>
       <tr>
         <td><span class="chip done">done</span></td>
         <td>Rider NX-r — keys or values: the candidate's keys and values held at no-write values above L30, separately and together, under the frozen write (59 rows; 2 Scholar A40 jobs, $0)</td>

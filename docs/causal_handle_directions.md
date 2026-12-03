@@ -6076,3 +6076,54 @@ from the committed files with NX_FRAME / NX_PINS set to the WY frame
 and pins (nxq_ctx.tar.zst sha256 70d9f15e…8b9df387; nx_job.py, the
 prompt module and the pins byte-identical to db818d6). Rows land in
 results/loop_screen/nx/{qsa,qsb,qka,qkb}.]
+
+**NXQ LANDED 2026-12-03 09:33 UTC (Scholar scholar-j002, 2 × A40, $0:
+route A 498313 27 min, source A 498314 48 min, route B 498315 23 min,
+source B 498316 42 min).** Delivery 2,584 / 2,584 (source) and 1,008 /
+1,008 (route). u as WY (|mean δ| 14.42 / 14.29, N 27.98 / 25.99).
+Baseline 0.024. **U 0.392: +0.368 [+0.253, +0.486]** in both stages
+(WY +0.372 [+0.253, +0.497] — reproduced on Scholar).
+**Decomposition** (reconstruction 1.0001 / 1.0000): heads +0.73 / +0.70
+of the projection, all of it from the full-attention layers (+0.72 /
++0.73; the linear-attention value heads +0.01 / −0.03); MLPs +0.27 /
++0.30 — on Qwen the MLPs write along u, where Gemma's push against it
+(−0.65 / −0.57), and with far less cancellation (positive MLP mass
+1.18 × the projection; Gemma 21.7 ×). The top 8 heads carry 57% of the
+projection and the top 32 carry 97%: L31 h1, L27 h14, L31 h20, L27 h12,
+L27 h22, L23 h1, L19 h22 in both shards, plus L31 h21 (A) / L23 h7 (B).
+**HEAD_8 at the gold address 0.524: +0.500 [+0.368, +0.632]**,
+specificity +0.489 [+0.361, +0.617] (non-gold address 0.035);
+RANDOM_HEAD_8 +0.038 [−0.014, +0.101] / +0.076 [+0.007, +0.163]; HEAD_8
+− RANDOM_HEAD_8 +0.443 [+0.323, +0.561] → **49th CONFIRMED:
+FEW-HEADS-SUFFICE on Qwen.** Descriptive: HEAD_8 − U +0.132 [+0.010,
++0.257] (Gemma +0.123 [+0.021, +0.233]); HEAD_32 +0.444 [+0.330,
++0.556]. **NEURON_64 +0.507 [+0.389, +0.628]** (α 17.6 / 16.7, cosine
+0.54 with u, summed norm 1.8 × the U write; 20–24 of the 64 in L31, the
+same top four neurons in both shards) — the reverse of Gemma's +0.013.
+This arm was descriptive and ran without a random-neuron control or
+non-gold addresses, so it is not yet a claim that a few neurons carry
+the lever on Qwen; the norm-matched random heads (+0.04 / +0.08) bound
+how much a mis-aimed write of similar size does.
+**Route stage** (identity gate: BOTH_FROZEN's prefill TV 0.000 on 36 /
+36 rows; sampled −0.003 [−0.031, +0.035]). **KEYS_FROZEN 0.097: +0.073
+[+0.021, +0.135]**, 19.8% of U retained, against half of U −0.111
+[−0.167, −0.059] → **50th CONFIRMED: KEYS-NEEDED on Qwen.**
+**VALUES_FROZEN 0.128: +0.104 [+0.035, +0.184]**, 28.3% retained,
+against half of U −0.080 [−0.134, −0.019] → **51st CONFIRMED:
+VALUES-NEEDED on Qwen. Joint verdict CONJUNCTIVE, replicated.**
+Descriptive: U − KEYS_FROZEN +0.295 [+0.205, +0.392]; U − VALUES_FROZEN
++0.264 [+0.181, +0.354]; KEYS_FROZEN − VALUES_FROZEN −0.031 [−0.097,
++0.028]; prefill TV U 0.334, VALUES_FROZEN 0.146, KEYS_FROZEN 0.106;
+P(gold first token) baseline 0.184, U 0.498, VALUES_FROZEN 0.294,
+KEYS_FROZEN 0.249. Post hoc: on the 12 rows the write repairs, gold
+rate U 0.771, VALUES_FROZEN 0.229, KEYS_FROZEN 0.135. The collapse is
+less complete than on Gemma (1.8% and 10.4% retained there).
+**NXQ verdict: FEW-HEADS-SUFFICE / CONJUNCTIVE — both NX head-level
+findings replicate on a hybrid-attention model.** The lever is written
+by a few full-attention heads just below the write layer and is read
+through the candidate's keys and values together, in both models. What
+does not carry over is the neuron result: Gemma's aligned neurons are
+inert and Qwen's repair as well as its heads, pending controls.
+Reader docs/nxq_gates.json. Tally: **51 predictions, 33 confirmed, 16
+not, 1 intermediate, 1 not read**; program ≈ $211 / 181 H100 jobs + 6
+Scholar jobs.

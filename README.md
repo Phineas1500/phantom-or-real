@@ -8,12 +8,12 @@ behavioral/probing pipeline on depth-controlled ontology-reasoning tasks
 (InAbHyD; see `docs/BEHAVIORAL_DATA_PLAN.md`), grew into a pre-registered
 causal program on those tasks (34 verdicts, closed 2026-08-19), and then
 took the repair loop to natural text: WikiHop, HotpotQA, SQuAD,
-knowledge-conflict frames, and long table documents (48 registered
-directional predictions: 30 confirmed, 16 not, 1 intermediate, 1 not
-read; ≈ $211 / 181 H100 jobs plus 2 Scholar jobs).
+knowledge-conflict frames, and long table documents (51 registered
+directional predictions: 33 confirmed, 16 not, 1 intermediate, 1 not
+read; ≈ $211 / 181 H100 jobs plus 6 Scholar jobs).
 
-**Status (2026-12-02): all experiments are closed (last: rider NX-r, the
-keys-or-values freeze test). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
+**Status (2026-12-03): all experiments are closed (last: item NXQ, the
+Qwen port of Part 4). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
 (through 2026-08-19); the natural-text, table, and neuron-decomposition
 results are not yet folded in.
 
@@ -31,7 +31,8 @@ tokens that the readout does not occupy — gauge and lever, anatomically
 separated. On natural text the lever survives as a single frozen
 "attend to this" direction whose target is set by where it is written,
 written by a handful of attention heads and read by attention through
-the candidate's keys and values together; what does not survive is blind deployment, because knowing which answers are wrong
+the candidate's keys and values together, in both models; what does not
+survive is blind deployment, because knowing which answers are wrong
 (and where to write) is the bottleneck.
 
 ## Headline findings (all pre-registered, row-cluster bootstrap CIs)
@@ -103,7 +104,7 @@ position in Qwen, by subspace in Gemma.
   fixable failures (BM25 23%), but steering at their picks leaves answers
   unchanged, and the model's own pick names gold 15/90.
 
-### Part 4 — who writes the lever and how it is read (NX, 2026-10-15; rider NX-r, 2026-12-02)
+### Part 4 — who writes the lever and how it is read (NX, 2026-10-15; rider NX-r, 2026-12-02; Qwen port NXQ, 2026-12-03)
 
 - The hint delta at the address is written by **8 attention heads**
   (L23–29, same set in both shards); writing only their contribution
@@ -118,6 +119,13 @@ position in Qwen, by subspace in Gemma.
   model). The write needs the attention shift and the changed content
   together (CONJUNCTIVE; 47th confirmed, 48th reversed), unlike refusal
   steering, which is OV-carried (arXiv 2604.08524).
+- **Qwen3.5-27B (NXQ)**: both replicate on a hybrid-attention model. Eight
+  heads, all in its full-attention layers, repair **+0.500** (the write
+  +0.368; random heads +0.04 / +0.08; 49th confirmed); keys held +0.073,
+  values held +0.104 (CONJUNCTIVE; 50th, 51st confirmed). One difference:
+  Qwen's MLPs write along the direction and its 64 most aligned neurons
+  repair +0.507 (Gemma +0.013) — descriptive, random-neuron control not
+  yet run.
 
 ## Where to look
 
@@ -130,7 +138,7 @@ position in Qwen, by subspace in Gemma.
 | InAbHyD per-item verdicts | `docs/*_summary.md` (C, D, E, F-series, H, G-series, J-series); sandbox loop: `docs/selfaddress_*_summary.md`, `docs/loop_screen_summary.md` |
 | Natural-text verdicts | `docs/wikihop_*_summary.md`, `docs/wikihop_levers_summary.md` |
 | Table-chain verdicts | `docs/wm_summary.md`, `docs/wn_summary.md`, `docs/ww_summary.md`, `docs/wwp_summary.md` |
-| Neuron decomposition | `docs/nx_summary.md`, `docs/nx_gates.json`, `docs/nx_explanations.json` |
+| Neuron decomposition, read routes, Qwen port | `docs/nx_summary.md`, `docs/nx_gates.json`, `docs/nxq_gates.json`, `docs/nx_explanations.json` |
 | Claims × evidence × caveats | `docs/next_paper_claims_table.md` |
 | Paper outline / contribution ledger | `docs/paper_outline_final.md`, `docs/contribution_ledger_2026-07-05.md` |
 | Statistical hardening (BCa/LOO/MDE) | `docs/stat_hardening_2026-07.md` |
@@ -182,6 +190,6 @@ python -m src.generate_examples --counts full
 1. **The paper**: fold Parts 2–4 into `paper/gauge_not_lever.tex` and add
    related work published since August (`docs/litsweep_2026-12-02.md`
    lists the must-cites and the action items).
-2. Optional runs: whether Qwen also writes its lever with a few heads
-   (NX port); the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
+2. Optional runs: the control for Qwen's neuron arm (random neurons,
+   non-gold addresses, the legibility test); the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
    `docs/qwen38_gauge_summary.md`).
