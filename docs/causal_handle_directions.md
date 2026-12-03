@@ -6222,3 +6222,71 @@ Reader docs/nxq_neuron_gates.json (neuron_contrasts added to the reader
 after landing, descriptive only). Tally: **52 predictions, 34
 confirmed, 16 not, 1 intermediate, 1 not read**; program ≈ $211 / 181
 H100 jobs + 8 Scholar jobs.
+
+### Rider NXQ-l — are Qwen's lever neurons legible? (registered 2026-12-03 16:18 UTC, after NXQ-n, before any mining data)
+
+NXQ-n showed that on Qwen 64 MLP neurons carry the repair (+0.587,
+specific to the neurons and to the address), where Gemma's aligned
+neurons were inert. On Gemma those neurons also failed the essay's
+legibility test (45th: 3 / 32 against random 20 / 32), which nx_summary
+reads as a selection effect: the neurons that align with a known
+mechanism are the illegible ones. Qwen is the sharper case, since its
+neurons provably carry the lever. NXQ-l runs stage 4 of item NX on them.
+
+**Neurons** (docs/nxq_legibility_neurons.json, committed with this
+registration). source: the top 64 by c pooled (mean) over the two NXQ-n
+shards — 59 / 57 of them are in each shard's own NEURON_64 — read on
+the pole along their donor-mean change (34 negative, 30 positive).
+random: 64 neurons uniform over layers 0–31 (seed 20261209), positive
+pole. matched: for each source neuron one random neuron from the same
+layer, read on the same pole (seed 20261210).
+
+**Protocol.** Stage 4 as registered for the 45th, unchanged: the mining
+corpus (the WF frame's 800 documents plus the first 2,000 documents of
+HuggingFaceFW/fineweb sample-10BT, train order; fetched from the stream
+2026-12-03 and shipped with the context because the Scholar job runs
+offline: results/loop_screen/nx/fineweb_first2000.jsonl.gz, sha256
+9cef8436…5c03f8ad), each text truncated to 512 tokens of Qwen's
+tokenizer, no chat template; top 20 contexts per neuron; the explainer,
+tester and bin calls of scripts/nx_judge.py (gpt-5.4-mini, three
+separate calls); fire = max pole-signed activation ≥ 20% of the neuron's
+mean top-20; win = positives fire more often than near misses. One
+difference forced by the model: Qwen's tokenizer adds no BOS, so the
+position excluded from every text is its first token.
+
+**53rd registered prediction — LEVER-NEURONS-LESS-LEGIBLE on Qwen:** the
+source 64 win at a lower rate than the random 64, two-proportion
+bootstrap CI < 0 (the 45th's contrast and reader: 4000 draws, seed
+20260822). If confirmed, Gemma's selection effect replicates on a model
+whose aligned neurons do carry the lever: causal sufficiency and
+legibility come apart. Readings if not confirmed, pre-named:
+LEGIBLE-AT-THE-BAR (source win rate ≥ 0.75 AND the CI > 0 — the 45th's
+bar; the essay's picture holds for the lever on Qwen) or NO-DIFFERENCE
+(the CI includes 0).
+**Descriptive, pre-named.** source − matched (same bootstrap): if the
+registered contrast is negative and this one includes 0, the deficit
+belongs to the layers and the poles, not to alignment with the lever.
+The source top 16 and top 32 (Gemma's set size); win rate by pole; fire
+scale; fire rates on distant texts; bins.
+
+**Validity.** 2,800 texts mined and 20 contexts for every neuron, or the
+mine is re-run. A judge call that fails is re-run for that neuron only,
+before any scoring; a neuron with fewer than 10 texts in a kind is
+scored on what it has (as in the 45th).
+**Compute and tooling.** 2 Scholar jobs (mine, score; 2 × A40, $0) and
+about $1 of gpt-5.4-mini. scripts/nx_legibility_job.py: activations
+indexed on each layer's own device, the web documents read from the
+context when present, a tiny-Qwen dry-run mode; scripts/nx_context.sh:
+NX_WEB; scripts/nx_scholar.sbatch: NX_ENTRY selects the job;
+scripts/nx_gates.py: --emit-n / --emit-seed / --emit-rand-layers /
+--emit-matched-seed, reader fields lever_neurons_less_legible,
+source_minus_matched and per-set descriptives. Outputs
+docs/nxq_explanations.json, docs/nxq_legibility_gates.json.
+[Dry runs before the registration commit. Gemma regression: the emitted
+neuron list is byte-identical to the list the 45th used, and the reader
+on the 45th's explanations and scores returns the same outcomes, win
+rates and CI (−0.53 [−0.72, −0.34]). Tiny real Qwen3.5 (random weights,
+24 texts): mine and score run end to end with the web documents read
+from the context, 20 contexts per neuron, and the reader reads the
+three sets. The judge was called on two tiny-model neurons to check the
+key and the model name; no real-model activation has been looked at.]

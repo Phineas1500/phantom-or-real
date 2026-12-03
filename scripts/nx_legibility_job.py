@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Item NX stage 4 — legibility of the neurons named by stages 1 and 3.
-givemeanode H100 entrypoint; neurons come from /app/nx_neurons.json
+givemeanode H100 entrypoint, also run on Scholar (rider NXQ-l, Qwen3.5-27B:
+NX_MODEL, NX_APP_DIR); neurons come from /app/nx_neurons.json
 ({"neurons": [{"set", "layer", "neuron", "pole"}]}).
 
 NX4_MODE=mine: the registered mining corpus (the WF frame's documents plus
 the first 2,000 documents of HuggingFaceFW/fineweb sample-10BT, streaming
-train order; each truncated to 512 tokens, BOS, no chat template). Per
-neuron: max over tokens of pole * a (a = down_proj input), the top-20
-texts with the firing token marked in a +-32-token window, and the mean
-top-20 value (the fire scale).
+train order, or the same documents from /app/nx_web_texts.jsonl.gz when
+the context carries them; each truncated to 512 tokens, no chat template;
+position 0 is excluded — BOS on Gemma, the first token on Qwen, whose
+tokenizer adds none). Per neuron: max over tokens of pole * a (a =
+down_proj input), the top-20 texts with the firing token marked in a
++-32-token window, and the mean top-20 value (the fire scale).
 NX4_MODE=score: /app/nx_tests.json ({"tests": [{"key", "texts": {kind:
 [...]}}]}, key = set:layer:neuron) — max pole * a per test text."""
 from __future__ import annotations
@@ -47,13 +50,20 @@ def main():
         sys.path.insert(0, APP)
         from fake_gemma import FakeGemma
         model = FakeGemma(n_layers=40, d=64, vocab=len(tok), inter=128, n_heads=4, head_dim=8)
+    elif os.environ.get("NX_FAKE_MODEL") == "tiny":
+        from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig
+        torch.manual_seed(0)
+        model = Qwen3_5ForCausalLM(Qwen3_5TextConfig(vocab_size=len(tok), hidden_size=64, intermediate_size=128, num_attention_heads=4, num_key_value_heads=2,
+                                                     head_dim=16, linear_num_key_heads=4, linear_num_value_heads=8, linear_key_head_dim=8,
+                                                     linear_value_head_dim=8, num_hidden_layers=40))
     else:
         model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="auto", attn_implementation="sdpa")
     model.eval()
     layers = layers_of(model)
     dev = next(model.parameters()).device
-    idx = {L: torch.tensor([n["neuron"] for n in ns], device=dev) for L, ns in by_layer.items()}
-    pole = {L: torch.tensor([float(n["pole"]) for n in ns], device=dev) for L, ns in by_layer.items()}
+    ldev = {L: layers[L].mlp.down_proj.weight.device for L in by_layer}
+    idx = {L: torch.tensor([n["neuron"] for n in ns], device=ldev[L]) for L, ns in by_layer.items()}
+    pole = {L: torch.tensor([float(n["pole"]) for n in ns], device=ldev[L]) for L, ns in by_layer.items()}
     print(f"mode={mode} neurons={len(neurons)} layers={sorted(by_layer)} ({time.time()-t0:.0f}s)", flush=True)
 
     def acts(texts):
@@ -90,7 +100,13 @@ def main():
         texts = []
         for line in gzip.open(os.path.join(APP, "wikihop_port_input.jsonl.gz"), "rt"):
             texts.append(("wf", json.loads(line)["docs"]))
-        if n_web > 0:
+        web = os.path.join(APP, "nx_web_texts.jsonl.gz")
+        if n_web > 0 and os.path.exists(web):
+            for i, line in enumerate(gzip.open(web, "rt")):
+                if i >= n_web:
+                    break
+                texts.append(("web", json.loads(line)["text"]))
+        elif n_web > 0:
             from datasets import load_dataset
             ds = load_dataset("HuggingFaceFW/fineweb", name="sample-10BT", split="train", streaming=True)
             for i, ex in enumerate(ds):

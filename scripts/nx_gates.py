@@ -12,7 +12,10 @@ the two CIs name the route; void if U does not reproduce. Item NXQ
 (Qwen3.5-27B) reads the same records through --rider and --route: 49th =
 few_heads_suffice, 50th = keys_needed, 51st = values_needed. Rider NXQ-n:
 52nd = neuron_write_specific (NEURON_64 - RANDOM_64 CI > 0 AND address
-specificity CI > 0); neuron_contrasts are descriptive."""
+specificity CI > 0); neuron_contrasts are descriptive. Rider NXQ-l (stage 4
+on Qwen, --emit-n 64 --emit-matched-seed): 53rd = lever_neurons_less_legible
+(source - random win-rate CI < 0); the matched set, the top-16 / top-32
+subsets and the per-pole rates are descriptive."""
 from __future__ import annotations
 import argparse, json, sys
 from collections import defaultdict
@@ -84,12 +87,16 @@ def route_read(gold, base, arms, summaries):
                         "mean_p_gold_first": {a: float(np.mean([r["p_gold_first"][a] for r in tele])) for a in conds}}}
 
 
-def emit_neurons(source_npz, summaries, path, n=32, seed=20261020, n_inter=21504, rand_layers=37):
+def emit_neurons(source_npz, summaries, path, n=32, seed=20261020, n_inter=21504, rand_layers=37, matched_seed=None):
     """Stage-4 neuron list: stage-1 top n by c pooled (mean) over the two cross-fit
     jobs' full vectors, pole = sign of the donor-mean activation change; stage-3
     top n by score summed over the jobs' top-256 lists, pole likewise; n seeded
-    random neurons from layers 0..rand_layers-1, positive pole."""
+    random neurons from layers 0..rand_layers-1, positive pole. With matched_seed,
+    also one seeded random neuron per source neuron from the same layer, read on
+    the same pole (set "matched")."""
     flats = [np.load(f)["flat_c"] for f in source_npz]
+    if "n_inter" in np.load(source_npz[0]).files:
+        n_inter = int(np.load(source_npz[0])["n_inter"][0])
     c = np.mean(flats, axis=0)
     src_layers = np.load(source_npz[0])["src_layers"]
     dact, read_score, read_dact = {}, defaultdict(float), {}
@@ -108,6 +115,14 @@ def emit_neurons(source_npz, summaries, path, n=32, seed=20261020, n_inter=21504
         out.append({"set": "read", "layer": L, "neuron": j, "pole": 1 if read_dact[(L, j)] >= 0 else -1, "score_pooled": sc})
     for i in np.random.default_rng(seed).choice(rand_layers * n_inter, size=n, replace=False):
         out.append({"set": "random", "layer": int(i // n_inter), "neuron": int(i % n_inter), "pole": 1})
+    if matched_seed is not None:
+        rng, taken = np.random.default_rng(matched_seed), {(o["layer"], o["neuron"]) for o in out}
+        for o in [o for o in out if o["set"] == "source"]:
+            j = int(rng.integers(n_inter))
+            while (o["layer"], j) in taken:
+                j = int(rng.integers(n_inter))
+            taken.add((o["layer"], j))
+            out.append({"set": "matched", "layer": o["layer"], "neuron": j, "pole": o["pole"]})
     path.write_text(json.dumps({"neurons": out}, indent=1) + "\n")
     return out
 
@@ -124,19 +139,37 @@ def legibility(explanations, scored, frac=0.2):
         rate = {k: float(np.mean([v >= thr for v in vals])) if vals else float("nan") for k, vals in rec["maxact"].items()}
         outcome = "win" if rate["positive"] > rate["near_miss"] else ("tie" if rate["positive"] == rate["near_miss"] else "lose")
         per_set[n["set"]].append(outcome == "win")
-        rows.append({"key": rec["key"], "set": n["set"], "explanation": n["explanation"], "bin": n["bin"], "fire_rates": rate, "outcome": outcome})
+        rows.append({"key": rec["key"], "set": n["set"], "pole": n["pole"], "fire_scale": n["fire_scale"], "explanation": n["explanation"],
+                     "bin": n["bin"], "fire_rates": rate, "outcome": outcome})
     summary = {}
     for k, v in per_set.items():
+        mine = [r for r in rows if r["set"] == k]
         summary[k] = {"n": len(v), "win_rate": float(np.mean(v)),
-                      "outcomes": {o: sum(r["outcome"] == o for r in rows if r["set"] == k) for o in ("win", "tie", "lose")},
-                      "bins": {b: sum(r["bin"] == b for r in rows if r["set"] == k) for b in sorted({r["bin"] for r in rows})}}
-    src, rnd = np.array(per_set.get("source", []), float), np.array(per_set.get("random", []), float)
-    rng = np.random.default_rng(20260822)
-    diffs = [rng.choice(src, len(src)).mean() - rng.choice(rnd, len(rnd)).mean() for _ in range(4000)] if len(src) and len(rnd) else []
-    ci = [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))] if diffs else None
-    p45 = bool(len(src) and src.mean() >= 0.75 and ci and ci[0] > 0)
-    return {"sets": summary, "source_minus_random": {"diff": float(src.mean() - rnd.mean()) if diffs else None, "ci": ci},
-            "prediction_45": {"pass": p45}, "neurons": rows}
+                      "outcomes": {o: sum(r["outcome"] == o for r in mine) for o in ("win", "tie", "lose")},
+                      "bins": {b: sum(r["bin"] == b for r in mine) for b in sorted({r["bin"] for r in rows})},
+                      "fire_rate_mean": {kind: float(np.nanmean([r["fire_rates"][kind] for r in mine])) for kind in ("positive", "near_miss", "distant")},
+                      "fire_scale_median": float(np.median([r["fire_scale"] for r in mine])),
+                      "by_pole": {str(pl): {"n": sum(r["pole"] == pl for r in mine), "wins": sum(r["pole"] == pl and r["outcome"] == "win" for r in mine)}
+                                  for pl in sorted({r["pole"] for r in mine})}}
+        if k == "source":
+            summary[k]["top"] = {str(m): {"n": len(v[:m]), "wins": int(sum(v[:m]))} for m in (16, 32) if len(v) > m}
+
+    def minus(other):
+        a, b = np.array(per_set.get("source", []), float), np.array(per_set.get(other, []), float)
+        if not len(a) or not len(b):
+            return {"diff": None, "ci": None}
+        rng = np.random.default_rng(20260822)
+        diffs = [rng.choice(a, len(a)).mean() - rng.choice(b, len(b)).mean() for _ in range(4000)]
+        return {"diff": float(a.mean() - b.mean()), "ci": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))]}
+
+    vs_rand, src = minus("random"), per_set.get("source", [])
+    ci = vs_rand["ci"]
+    p45 = bool(len(src) and np.mean(src) >= 0.75 and ci and ci[0] > 0)
+    out = {"sets": summary, "source_minus_random": vs_rand, "prediction_45": {"pass": p45},
+           "lever_neurons_less_legible": bool(ci and ci[1] < 0), "neurons": rows}
+    if "matched" in per_set:
+        out["source_minus_matched"] = minus("matched")
+    return out
 
 
 def main() -> int:
@@ -148,12 +181,17 @@ def main() -> int:
     p.add_argument("--route", type=Path, nargs="*", default=[], help="rider NX-r records (U, KEYS_FROZEN, VALUES_FROZEN, BOTH_FROZEN)")
     p.add_argument("--out", type=Path, default=Path("docs/nx_gates.json"))
     p.add_argument("--emit-neurons", type=Path, help="write the stage-4 neuron list (needs --source-npz and --summaries) and exit")
+    p.add_argument("--emit-n", type=int, default=32)
+    p.add_argument("--emit-seed", type=int, default=20261020)
+    p.add_argument("--emit-rand-layers", type=int, default=37)
+    p.add_argument("--emit-matched-seed", type=int)
     p.add_argument("--source-npz", type=Path, nargs="*", default=[])
     p.add_argument("--explanations", type=Path)
     p.add_argument("--scored", type=Path)
     args = p.parse_args()
     if args.emit_neurons:
-        ns = emit_neurons(args.source_npz, args.summaries, args.emit_neurons)
+        ns = emit_neurons(args.source_npz, args.summaries, args.emit_neurons, n=args.emit_n, seed=args.emit_seed,
+                          rand_layers=args.emit_rand_layers, matched_seed=args.emit_matched_seed)
         print(f"{len(ns)} neurons -> {args.emit_neurons}")
         return 0
     out = {"summaries": {}}
