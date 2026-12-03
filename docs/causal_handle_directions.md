@@ -6068,3 +6068,11 @@ BOTH_FROZEN's prefill TV exactly 0.0 on every row while U's, KEYS_FROZEN's
 and VALUES_FROZEN's are > 0. AutoModelForCausalLM loads the checkpoint
 as Qwen3_5ForCausalLM with the weights in place (checked on a tiny
 saved checkpoint).]
+[NXQ launched after registration commit db818d6, 2026-12-03 06:25 UTC:
+Scholar jobs route A 498313 / source A 498314 / route B 498315 /
+source B 498316 (scripts/nx_scholar.sbatch, 2 × A40, 2 h 55 min limit;
+they run one at a time under the per-user GPU limit). Context built
+from the committed files with NX_FRAME / NX_PINS set to the WY frame
+and pins (nxq_ctx.tar.zst sha256 70d9f15e…8b9df387; nx_job.py, the
+prompt module and the pins byte-identical to db818d6). Rows land in
+results/loop_screen/nx/{qsa,qsb,qka,qkb}.]
