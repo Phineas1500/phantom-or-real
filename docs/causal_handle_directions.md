@@ -6296,3 +6296,64 @@ NX_ENTRY=nx_leg_job.py, NX4_MODE=mine, 1 h limit). Context built from
 the committed files (nxql_mine_ctx.tar.zst sha256 06960cff…1b6d4a3e;
 nx_leg_job.py and the neuron list byte-identical to 221d42f). Output
 results/loop_screen/nx/qmine.]
+
+### Offline analysis AA — do aim signals from different sources agree on the right candidate? (pre-specified 2026-12-03 17:22 UTC, before any cross-aimer statistic was computed)
+
+Every label-free aim we tried on natural text comes from the failing
+forward pass or its branches, and on the tables the aimers shared one
+wrong preference (WN, WW′). AA asks, on records that already exist,
+whether aim signals with different sources make different errors, and
+whether acting only where two of them agree turns a blind loop into a
+net gain. No model runs. It is an analysis of existing rows, so it is
+not counted as a registered prediction; the rule below is fixed before
+looking so the reading is not chosen after the fact.
+
+**Rows.** The WE blind strata of the WF real-text frame: 59
+hint-repairable rows (WX branches), 100 unrepairable doc-dependent rows
+(WE Y1 + Y2), 60 correct-majority rows (WE C). On each, Gemma has a
+frozen-write branch at every candidate (2×, k = 4) and a k = 8
+baseline. Weights and frame shares as WE (docs/wikihop_we_pinned.json).
+
+**Aimers** (each names one candidate, or none if its answer is not a
+candidate): LOOP — output-first over Gemma's branches, the WE selector;
+GAUGE — the branch gauge argmax; QWEN — Qwen3.5-27B's modal standard
+answer on the same row (WQ stage 1); COT — Gemma's modal chain-of-thought
+answer (WC); and on the 119 rows that have per-candidate scores (the
+repairable and correct strata) CAD (1.5 logp_ctx − 0.5 logp_noctx) and
+PTRUE (WZ).
+
+**Scoring.** A rule "write at the candidate that A and B both name,
+otherwise keep the baseline answer" is scored with Gemma's own branch
+at that candidate, so the outcome is what the steering loop would have
+produced under that aim. Frame net = 276 / 800 × (stratum-weighted
+yield on the doc-dependent pool) + 372 / 800 × (collateral on correct
+rows); stratified row bootstrap, 4000 draws, seed 20260822.
+
+**Primary rule: LOOP and QWEN** — the within-model aim that carries
+information and the answer of a different model. Reading, fixed now:
+AGREEMENT-AIMS if the rule's frame net has CI > 0; otherwise
+AGREEMENT-DOES-NOT-AIM. Second reading: on doc-dependent failures where
+LOOP and QWEN are both wrong, the share naming the same wrong candidate
+against the chance share 1 / (candidates − 1); SHARED-ERRORS if the
+excess has CI > 0. Benchmarks for the frame net, from WE: blind loop
+always-answer −0.023, with abstention −0.003, with an oracle failure
+detector +0.029.
+**Descriptive, pre-named.** Per-aimer aim accuracy by stratum; for
+every pair: φ of their correctness, P(B right | A wrong), agreement
+rate, precision when they agree; the rules LOOP and COT, QWEN and COT,
+GAUGE and QWEN on the frame, and the CAD pairs on the 119 rows; QWEN,
+COT and GAUGE as single aimers; and the plain ensemble baseline of
+answering with Qwen outright.
+
+**What is already known** (so not blind): the LOOP-alone numbers (WE);
+CAD and P(True) are null as rerankers on WikiHop (WC, WZ); CoT gains
+1–3 points with 5–9% collateral; Qwen's overall accuracy on the frame
+(0.534 against Gemma's 0.466). Not known: any agreement or overlap
+statistic between aimers, or Qwen's accuracy on Gemma's failures.
+Expectation, recorded: the frame net's CI includes 0 and the errors are
+shared above chance.
+[Plumbing check before this commit, with the agreement statistics not
+computed: scripts/wikihop_aim_agreement.py --plumbing reproduces WE's
+LOOP-alone numbers exactly (+0.254 / +0.013 / −0.098, yield +0.064,
+frame net −0.023); QWEN names a candidate on 96–100% of rows, COT on
+95–100%.]
