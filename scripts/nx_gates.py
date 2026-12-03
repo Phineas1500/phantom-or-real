@@ -15,7 +15,8 @@ few_heads_suffice, 50th = keys_needed, 51st = values_needed. Rider NXQ-n:
 specificity CI > 0); neuron_contrasts are descriptive. Rider NXQ-l (stage 4
 on Qwen, --emit-n 64 --emit-matched-seed): 53rd = lever_neurons_less_legible
 (source - random win-rate CI < 0); the matched set, the top-16 / top-32
-subsets and the per-pole rates are descriptive."""
+subsets and the per-pole rates are descriptive; --mined adds stage4_post_hoc
+(other bars, a bar-free AUROC), written after the read."""
 from __future__ import annotations
 import argparse, json, sys
 from collections import defaultdict
@@ -172,6 +173,40 @@ def legibility(explanations, scored, frac=0.2):
     return out
 
 
+def legibility_post_hoc(explanations, scored, mined, fracs=(0.05, 0.1, 0.2, 0.3, 0.5)):
+    """Descriptive, added after the NXQ-l read: does the win-rate gap depend on the
+    20% bar? Win rates at other bars, a bar-free AUROC of positives over near misses,
+    how close the best positive comes to the corpus fire scale, and the share of the
+    top-20 contexts that come from the task's documents."""
+    key = lambda n: f"{n['set']}:{n['layer']}:{n['neuron']}"
+    ex = {key(n): n for n in json.loads(explanations.read_text())["neurons"]}
+    task = {key(n): float(np.mean([c["source"] == "wf" for c in n["top_contexts"]])) for n in json.loads(mined.read_text())["neurons"]}
+    auc = lambda a, b: float(np.mean((a[:, None] > b[None, :]) + 0.5 * (a[:, None] == b[None, :])))
+    per = defaultdict(list)
+    for rec in json.loads(scored.read_text())["scored"]:
+        n, m = ex[rec["key"]], {k: np.array(v, float) for k, v in rec["maxact"].items()}
+        fs = n["fire_scale"]
+        per[n["set"]].append({"wins": [bool((m["positive"] >= f * fs).mean() > (m["near_miss"] >= f * fs).mean()) for f in fracs],
+                              "best": float(m["positive"].max() / fs), "auc_near": auc(m["positive"], m["near_miss"]),
+                              "auc_distant": auc(m["positive"], m["distant"]),
+                              "silent": bool(max(m["positive"].max(), m["near_miss"].max()) < 0.2 * fs), "task": task[rec["key"]]})
+    out = {s: {"n": len(v), "win_rate_at_bar": {str(f): float(np.mean([r["wins"][j] for r in v])) for j, f in enumerate(fracs)},
+               "best_positive_over_fire_scale_median": float(np.median([r["best"] for r in v])),
+               "auroc_positive_vs_near_miss_mean": float(np.mean([r["auc_near"] for r in v])),
+               "auroc_positive_vs_near_miss_above_half": float(np.mean([r["auc_near"] > 0.5 for r in v])),
+               "auroc_positive_vs_distant_mean": float(np.mean([r["auc_distant"] for r in v])),
+               "silent_on_positives_and_near_misses": int(sum(r["silent"] for r in v)),
+               "top_contexts_from_task_documents": float(np.mean([r["task"] for r in v]))} for s, v in per.items()}
+    rng = np.random.default_rng(20260822)
+    src = np.array([r["auc_near"] for r in per["source"]])
+    for other in ("random", "matched"):
+        if other in per:
+            b = np.array([r["auc_near"] for r in per[other]])
+            diffs = [rng.choice(src, len(src)).mean() - rng.choice(b, len(b)).mean() for _ in range(4000)]
+            out[f"auroc_source_minus_{other}"] = {"diff": float(src.mean() - b.mean()), "ci": [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))]}
+    return out
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, nargs="*", default=[])
@@ -188,6 +223,7 @@ def main() -> int:
     p.add_argument("--source-npz", type=Path, nargs="*", default=[])
     p.add_argument("--explanations", type=Path)
     p.add_argument("--scored", type=Path)
+    p.add_argument("--mined", type=Path, help="with --explanations and --scored: add the descriptive stage4_post_hoc block")
     args = p.parse_args()
     if args.emit_neurons:
         ns = emit_neurons(args.source_npz, args.summaries, args.emit_neurons, n=args.emit_n, seed=args.emit_seed,
@@ -285,6 +321,8 @@ def main() -> int:
     if args.explanations and args.scored:
         out["stage4"] = legibility(args.explanations, args.scored)
         verdict.append("SOURCE-NEURONS-LEGIBLE" if out["stage4"]["prediction_45"]["pass"] else "NOT-LEGIBLE-AT-THE-BAR")
+        if args.mined:
+            out["stage4_post_hoc"] = legibility_post_hoc(args.explanations, args.scored, args.mined)
     out["verdict"] = " / ".join(verdict)
     args.out.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "summaries"}, indent=1))

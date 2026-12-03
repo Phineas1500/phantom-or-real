@@ -6397,3 +6397,31 @@ failed call; docs/nxq_explanations.json committed as 9735aa3 before
 scoring (tests file sha256 b9dc83b4…311deeec; score context tar sha256
 36f4ce2c…99d6dd93). Score job launched on Scholar as job 498441,
 2026-12-03 19:31 UTC (started at once). No test-text activation has been looked at.]
+
+**NXQ-l READ (2026-12-03 19:45 UTC; score job 498441 completed in 7 min
+43 s on scholar-j000; reader as committed with the registration,
+`scripts/nx_gates.py --explanations … --scored …`;
+docs/nxq_legibility_gates.json).** Win rates: source 6/64 = 0.094 (6
+win / 58 tie / 0 lose), random 35/64 = 0.547 (35 / 19 / 10), matched
+22/64 = 0.344 (22 / 29 / 13). **53rd CONFIRMED —
+LEVER-NEURONS-LESS-LEGIBLE on Qwen: source − random −0.453 [−0.594,
+−0.313].** Neither alternative holds (source is far below 0.75).
+Pre-named control: source − matched −0.250 [−0.391, −0.109], so layer
+and pole carry part of the gap and not all of it. Pre-named
+descriptives: top 16 0/16, top 32 2/32; negative pole 2/34, positive
+4/30 (matched 8/34, 14/30); bins source 52 entity / copy, 9 other, 3
+answer format. My stated guess was ≈ 50%.
+Added AFTER the read and labelled so (`--mined`, block
+`stage4_post_hoc`; the registered `stage4` block is unchanged, checked
+byte for byte without the flag): the source set is lowest at every bar
+from 5% to 50% of the fire scale; 56 of 64 source neurons fire on no
+positive and no near miss (matched 19, random 9); best positive at a
+median 6% of the fire scale (matched 27%, random 51%); bar-free AUROC
+of positives over near misses 0.539 / 0.583 / 0.620 (source − random
+−0.081 [−0.129, −0.034]; source − matched −0.044 [−0.098, +0.009]);
+45% of the source neurons' top contexts are from the task's documents
+(matched 25%, random 27%). Caveat recorded with the result: the test
+texts are one to three sentences, so dependence on long-context
+structure reads as illegibility. Tally: 53 predictions, 35 confirmed,
+16 not, 1 intermediate, 1 not read; 10 Scholar jobs completed (plus the
+one failed at load). Summary docs/nx_summary.md.

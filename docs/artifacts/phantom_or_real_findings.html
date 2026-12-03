@@ -369,6 +369,11 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
       <p>Since knowing which answers are wrong is the bottleneck, we tried two detectors from recent papers. A probe on the model's internals at the answer's own words looked perfect on the swapped-passage tests. On normal WikiHop it dropped to 0.87, and a version trained on swapped passages scored at chance. It had learned to spot the out-of-place swapped name, which doesn't exist in real text. Asking the model "is your answer true?" was at chance everywhere.</p>
     </div>
 
+    <div class="finding">
+      <h3>A second opinion doesn't fix the aim <span class="num neg">−0.015</span></h3>
+      <p>In December we tried one more idea, using results we already had. Apply the nudge only where two separate signals name the same candidate: the loop's own pick, and the answer a second model (Qwen) gives to the same question. Over the whole test this changed accuracy by −0.015, which is no gain. When both signals are wrong they choose the same wrong candidate 66% of the time, where chance would be 8%. The wrong answer that tempts Gemma tempts Qwen and Gemma's step-by-step reasoning as well, so a vote adds confidence without adding accuracy.</p>
+    </div>
+
     <p class="sum"><strong>Part 2 in one line:</strong> the lever exists on real text and in a second model, and it redirects the model's attention. It is a precise repair tool when you know the answer is wrong, and a weak one when you don't.</p>
   </div>
 </section>
@@ -478,10 +483,16 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
         <li><strong>The neurons differ.</strong> In Qwen the 64 best-aligned neurons repair +0.59, at least as much as the heads. In Gemma they repaired +0.01. A follow-up run checked that this is not an effect of size or position: 64 random neurons whose write is just as large repair +0.01, and the same write aimed at a wrong candidate produces the right answer 3% of the time.</li>
         <li><strong>Few neurons, and more than one direction.</strong> Sixteen of those neurons already repair +0.49. We also split the neurons' write into the part that points along our nudge and everything else. The first part repairs about as much as the nudge itself (+0.40). The rest, which has nothing in common with the nudge's direction, still repairs +0.24. So in Qwen these neurons carry the nudge and something beyond it.</li>
       </ul>
-      <p>So the two head-level findings belong to the mechanism and not to one model. Whether a few neurons can write the lever depends on the model. We have not yet run the readability test on Qwen's neurons, the one Gemma's failed.</p>
+      <p>So the two head-level findings belong to the mechanism and not to one model. Whether a few neurons can write the lever depends on the model.</p>
     </div>
 
-    <p class="sum"><strong>Part 4 in one line:</strong> in both models the lever is written by a handful of attention heads and read by attention, which needs both the shift in where the model looks and the change in what it copies. In Gemma a handful of neurons cannot write it. In Qwen sixteen can, and whether those neurons can be described in words is untested.</p>
+    <div class="finding">
+      <h3>Qwen's working neurons are hard to describe too <span class="num neg">6 of 64</span></h3>
+      <p>Qwen's 64 neurons do carry the repair, so we gave them the readability test that Gemma's neurons failed. A description passed for 6 of the 64. It passed for 35 of 64 random neurons, and for 22 of 64 neurons drawn from the same layers, which is the fairer comparison. For 56 of the 64, none of the texts written from the description made the neuron fire at all. Most of the descriptions say some version of "names of people and places." That is true of where these neurons fire, and it is not enough to make them fire.</p>
+      <p>One limit of the test: the texts it writes are a few sentences long. A neuron that only fires deep inside a long set of documents would fail for that reason alone.</p>
+    </div>
+
+    <p class="sum"><strong>Part 4 in one line:</strong> in both models the lever is written by a handful of attention heads and read by attention, which needs both the shift in where the model looks and the change in what it copies. In Gemma a handful of neurons cannot write it. In Qwen sixteen can, and in neither model does a one-sentence description capture the neurons involved.</p>
   </div>
 </section>
 <section class="stack-lg" aria-labelledby="all-h">
@@ -509,10 +520,10 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
   <div class="stack-lg col">
     <h2 id="where-h">Where the project stands</h2>
     <div class="tally">
-      <div><span class="big">52</span><span class="cap">registered predictions since the loop work began</span></div>
-      <div><span class="big l">34</span><span class="cap">confirmed</span></div>
+      <div><span class="big">53</span><span class="cap">registered predictions since the loop work began</span></div>
+      <div><span class="big l">35</span><span class="cap">confirmed</span></div>
       <div><span class="big" style="color: var(--neg)">16</span><span class="cap">not confirmed</span></div>
-      <div><span class="big">189</span><span class="cap">GPU jobs, about $211</span></div>
+      <div><span class="big">191</span><span class="cap">GPU jobs, about $211</span></div>
     </div>
     <p>One more prediction came out intermediate and one was never read because its gate ruled it out. The predictions that failed cluster in a few places: picking branches with a probe, running blind without harming correct answers, detecting failures from the hidden state, steering in long tables, aiming without labels, explaining Gemma's lever with neurons, and repairing by attention alone.</p>
     <div class="stack">
@@ -521,7 +532,6 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
         <li>Fold the real-text, table and neuron results into the paper draft, which currently stops at the puzzles.</li>
         <li>Add the related work published since August. The December 2 literature sweep lists what to cite.</li>
         <li>Run the stricter erasure test from part 1: remove the one direction that carries the readable signal and see whether the answers survive.</li>
-        <li>Finish the readability test on Qwen's lever neurons, the one Gemma's neurons failed (running).</li>
       </ul>
     </div>
   </div>

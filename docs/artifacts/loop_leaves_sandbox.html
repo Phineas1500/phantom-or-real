@@ -103,7 +103,7 @@
 </div>
 
 <div class="col">
-  <h2>What happened, in twenty findings</h2>
+  <h2>What happened, in twenty-two findings</h2>
 
   <div class="finding">
     <div class="num">1 / 528<small>gold repairs</small></div>
@@ -183,7 +183,15 @@
   </div>
   <div class="finding">
     <div class="num">+0.59<small>from 64 neurons, on the second model</small></div>
-    <p><strong>On the second model the neurons pass the test they failed on the first.</strong> The 51 percent above needed two checks before it could mean anything, because a large enough write might repair wherever it comes from. We registered a prediction and ran both. Sixty-four random neurons, with a write scaled to the same size, repair 1 percent. The best-aligned 64, aimed at a wrong candidate, produce the right answer 3 percent of the time. At the right candidate they repair 59 percent on this run. So in Qwen the repair belongs to those particular neurons and to the right address. Two more observations came with it, neither registered. Sixteen neurons are already enough, at 49 percent. And when the neurons' write is split into the part that points along the nudge and everything else, the first part repairs about as much as the nudge does, 40 percent, while the rest still repairs 24. These neurons carry the nudge and something more. One caution on that split: the nudge's direction is defined at one layer, and most of these neurons sit below it, where the same signal may simply be written differently. We have not yet asked whether Qwen's neurons can be described in words, the test Gemma's failed.</p>
+    <p><strong>On the second model the neurons pass the test they failed on the first.</strong> The 51 percent above needed two checks before it could mean anything, because a large enough write might repair wherever it comes from. We registered a prediction and ran both. Sixty-four random neurons, with a write scaled to the same size, repair 1 percent. The best-aligned 64, aimed at a wrong candidate, produce the right answer 3 percent of the time. At the right candidate they repair 59 percent on this run. So in Qwen the repair belongs to those particular neurons and to the right address. Two more observations came with it, neither registered. Sixteen neurons are already enough, at 49 percent. And when the neurons' write is split into the part that points along the nudge and everything else, the first part repairs about as much as the nudge does, 40 percent, while the rest still repairs 24. These neurons carry the nudge and something more. One caution on that split: the nudge's direction is defined at one layer, and most of these neurons sit below it, where the same signal may simply be written differently. Whether these neurons can be described in words is the next finding.</p>
+  </div>
+  <div class="finding">
+    <div class="num">6 of 64<small>working neurons whose description holds up</small></div>
+    <p><strong>The neurons that carry the repair on the second model cannot be described in a sentence either.</strong> Gemma's aligned neurons failed the readability test, but they also did no causal work, so that failure settled little. Qwen's 64 do the work, so we ran the test on them, with a prediction registered first. A language model reads the 20 snippets where a neuron fires hardest and writes a one-sentence description. A separate call, seeing only that sentence, writes texts that should fire the neuron and near misses that should not. The description holds up for 6 of the 64. It holds up for 35 of 64 random neurons, and for 22 of 64 neurons drawn from the same layers, which is the fairer comparison. The failure looks the same nearly every time: for 56 of the 64, none of the written texts makes the neuron fire at all. Most of the descriptions say the neuron responds to names of people and places, which is true of where it fires and not enough to make it fire. One limit of the test is that its texts are a few sentences long, so a neuron that fires only deep inside a long set of documents would fail for that reason alone. A set of neurons can be enough to repair the answer and still not come with a description a person can use.</p>
+  </div>
+  <div class="finding">
+    <div class="num meter">66%<small>of shared mistakes land on the same wrong candidate</small></div>
+    <p><strong>A second opinion does not fix the aim, because the second opinion makes the same mistake.</strong> Every way of aiming the nudge without the answer has come from the model's own failing attempt. We asked whether signals from elsewhere err differently: the answer a second model gives to the same question, and the answer Gemma reaches when told to reason step by step. No new runs were needed, since every candidate already had a nudged branch on record, and the rule was written down before any comparison was computed. Nudging only where the loop's pick and Qwen's answer agree changed accuracy over the whole question set by −1.5 points, which is no gain. On failing questions where both were wrong, they named the same wrong candidate 66 percent of the time, against 8 percent by chance. Qwen and the step-by-step answer shared a wrong candidate 76 percent of the time. Where the loop and Qwen agreed on a failing question, the agreed candidate was right 10 percent of the time, no better than the loop alone and worse than Qwen alone. At least one of the four main signals is right on 59 percent of the fixable failures, so the right address is often available. Nothing yet says which signal to believe on a given question.</p>
   </div>
 </div>
 
@@ -263,10 +271,10 @@
 
   <h2>Where it stands</h2>
   <div class="status">
-    <div><div class="big">52</div><div class="eyebrow">predictions registered before data</div></div>
-    <div><div class="big">34</div><div class="eyebrow">confirmed</div></div>
+    <div><div class="big">53</div><div class="eyebrow">predictions registered before data</div></div>
+    <div><div class="big">35</div><div class="eyebrow">confirmed</div></div>
     <div><div class="big">16</div><div class="eyebrow">refuted (selection, deployment, detection, length, aim, the neuron account, and attention alone)</div></div>
-    <div><div class="big">$211</div><div class="eyebrow">181 H100 jobs, plus 8 on university GPUs</div></div>
+    <div><div class="big">$211</div><div class="eyebrow">181 H100 jobs, plus 10 on university GPUs</div></div>
   </div>
   <p style="margin-top:22px">Every step was registered before launch, every intervention audited for delivery on independent channels, and every artifact is committed. Five settings on Gemma, two disjoint draws each on real and renamed text, the blind reading on both, a second model on the same questions and on a fresh frame, a depth ladder on both models, an attention read of the write, a content control against random and sign-reversed vectors, and two more reading tasks.</p>
 
@@ -311,6 +319,8 @@
     <tr><td class="n">NX-r</td><td>how the nudge is read: the candidate's keys (attention attracted) and values (content copied) held at un-nudged values, separately and together</td><td>keys held +0.01, values held +0.04, against +0.35 for the nudge; both held is exactly the un-nudged model; the nudge needs both <span class="pill">write</span></td></tr>
     <tr><td class="n">NXQ</td><td>the writer heads and the two read routes on a second model, Qwen3.5-27B, whose layers are mostly not ordinary attention</td><td>eight heads +0.50 (nudge +0.37, random heads +0.06); keys held +0.07, values held +0.10; all three predictions confirmed; Qwen's top 64 neurons +0.51, controlled in NXQ-n <span class="pill">write</span></td></tr>
     <tr><td class="n">NXQ-n</td><td>the controls for Qwen's neuron write: random neurons of the same size, wrong candidates, fewer and more neurons, and the write split along and across the nudge</td><td>top 64 neurons +0.59, random neurons +0.01, wrong candidates +0.01; prediction confirmed; 16 neurons +0.49; the part across the nudge still +0.24 <span class="pill">write</span></td></tr>
+    <tr><td class="n">NXQ-l</td><td>the readability test on the 64 neurons that carry Qwen's repair, against random neurons and neurons from the same layers</td><td>descriptions hold for 6 / 64 (random 35 / 64, same layers 22 / 64); prediction confirmed; no test text fires 56 of the 64 <span class="pill">write</span></td></tr>
+    <tr><td class="n">AA</td><td>do aim signals from other sources (a second model, step-by-step reasoning) agree on the right candidate? recorded branches only, no new runs</td><td>nudging where two agree nets −1.5 points; when both are wrong they pick the same wrong candidate 66% of the time (chance 8%) <span class="pill meter">loop</span></td></tr>
   </table>
   </div>
 </div>

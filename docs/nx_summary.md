@@ -1,4 +1,4 @@
-# Item NX (+ riders NX-h, NX-r; Qwen port NXQ, rider NXQ-n) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02; NXQ, NXQ-n 2026-12-03)
+# Item NX (+ riders NX-h, NX-r; Qwen port NXQ, riders NXQ-n, NXQ-l) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02; NXQ, NXQ-n, NXQ-l 2026-12-03)
 
 Prompted by Cammarata, "Neural Networks Are Already Clean" (Goodfire,
 2026-10-15): most MLP neurons have one job, so a mechanism should be
@@ -23,6 +23,7 @@ Gemma-3-27B; the 59 WX rows, cross-fit; 8 H100 jobs, ≈ $3.2.
 | 50th (NXQ, Qwen) | with the candidate's keys held, less than half of the repair remains | **CONFIRMED** — +0.073 vs U +0.368 |
 | 51st (NXQ, Qwen) | with the candidate's values held, less than half remains | **CONFIRMED** — +0.104; joint verdict CONJUNCTIVE |
 | 52nd (NXQ-n, Qwen) | the top 64 neurons' write beats 64 norm-matched random neurons and is address-specific | **CONFIRMED** — +0.587; vs random +0.580 [+0.467, +0.689]; specificity +0.573 [+0.463, +0.682] |
+| 53rd (NXQ-l, Qwen) | the top 64 lever neurons are less legible than 64 random neurons (win-rate difference CI < 0) | **CONFIRMED** — 6/64 vs 35/64; −0.453 [−0.594, −0.313]; vs neurons matched for layer and pole −0.250 [−0.391, −0.109] |
 
 ## Where u comes from (stage 1, exact decomposition; reconstruction 0.985 / 1.010)
 The hinted run's change at the gold mentions, projected on u, is written
@@ -133,7 +134,7 @@ direction. u is defined at L31 and 40–44 of the 64 neurons write below
 it, so the remainder may hold the same signal in those layers' own
 coordinates. The selection is stable: 15 of the top 16 and 52 of the
 top 64 are shared between the two donor shards (L25 n7341, L28 n13881
-first in both). Their legibility (the stage-4 test) has not been run.
+first in both). Their legibility: rider NXQ-l, below.
 
 ## Legibility (stage 4, the essay's test)
 Top-20 contexts over 2,800 texts (WF documents + 2,000 fineweb docs);
@@ -152,6 +153,42 @@ silent on distant text); the neurons aligned with our lever are weak and
 diffuse, and their explanations (mostly "proper names") do not predict
 their firing.
 
+## Legibility on Qwen (rider NXQ-l, 2026-12-03)
+The same protocol on Qwen3.5-27B: the same 2,800 texts, explainer and
+tester calls and 20% bar. Three sets of 64: the lever's source neurons
+(the set NXQ-n wrote with; 34 at the negative pole), 64 random neurons
+over layers 0–31, and 64 neurons matched to the source set for layer
+and pole. Registered before any mining data. Two Scholar A40 jobs (a
+first mining job failed at model load, before any text was read) and
+576 gpt-5.4-mini calls.
+| neurons | win / tie / lose | win rate | fire rate pos / near / distant | fire scale (median) |
+|---|---|---|---|---|
+| lever source, top 64 | 6 / 58 / 0 | **0.09** | 0.03 / 0.01 / 0.01 | 3.7 |
+| matched for layer and pole, 64 | 22 / 29 / 13 | 0.34 | 0.25 / 0.15 / 0.02 | 2.3 |
+| random 64 | 35 / 19 / 10 | **0.55** | 0.41 / 0.29 / 0.04 | 1.5 |
+
+53rd CONFIRMED: source − random −0.453 [−0.594, −0.313]. The pre-named
+control, source − matched, is −0.250 [−0.391, −0.109]: layer and pole
+account for part of the gap (matched 0.34 vs random 0.55), not all of
+it. Descriptive: top 16 neurons 0/16, top 32 2/32; negative pole 2/34,
+positive 4/30 (matched 8/34 and 14/30); 52 of the 64 explanations fall
+in the entity / copy bin (matched 21, random 22).
+
+Written after the read (`stage4_post_hoc` in the gates file): the gap
+does not depend on the 20% bar. The source set is lowest at every bar
+from 5% to 50% of the fire scale (source / matched / random: 0.36 /
+0.58 / 0.55 at 5%, 0.03 / 0.30 / 0.45 at 50%). On 56 of the 64 source
+neurons no positive and no near miss reaches the bar (matched 19,
+random 9), and the best positive reaches a median 6% of the neuron's
+fire scale (matched 27%, random 51%). With no bar at all, positives
+still rank above near misses on 64% of the source neurons (mean AUROC
+0.54; matched 0.58, random 0.62; source − random −0.081 [−0.129,
+−0.034], source − matched −0.044 [−0.098, +0.009]). The explanations
+point weakly the right way, about as for layer-mates, and miss what
+drives the large activations. 45% of the source neurons' top contexts
+come from the task's documents, which are 800 of the 2,800 texts
+(matched 25%, random 27%).
+
 ## Reading
 On this mechanism the clean unit is the attention head, not the neuron:
 eight heads write the direction, attention reads it through the
@@ -160,10 +197,17 @@ it on net. Both head-level findings replicate on Qwen3.5-27B (NXQ),
 where the MLPs write along the direction and the aligned neurons'
 write repairs too, specifically (NXQ-n): the head-level account is
 cross-model, the neuron-level account is not. The essay's legibility claim reproduces on random
-neurons (0.63 here vs its ≈ 0.90, with a stricter protocol: separate
-explainer and tester calls), but the neurons that align with the lever
-are the illegible ones — a selection effect worth stating against
-neuron-first auditing of a known mechanism. Caveats: one task, 59 rows
-on Gemma and 36 on Qwen, legibility on Gemma only; the heads were selected on donors and tested on held-out
+neurons (0.63 on Gemma and 0.55 on Qwen vs its ≈ 0.90, with a stricter
+protocol: separate explainer and tester calls), but the neurons that
+align with the lever are the illegible ones on both models (0.09 and
+0.09; NXQ-l), on Qwen even though their write repairs specifically (NXQ-n).
+A neuron set can be causally sufficient for the repair and still not
+statable in one sentence each — a selection effect worth stating
+against neuron-first auditing of a known mechanism. Caveats: one task, 59 rows
+on Gemma and 36 on Qwen; the heads were selected on donors and tested on held-out
 rows (cross-fit), but the rider was registered after stage-1 data showed
-the concentration; stage 4 uses an LLM judge with 10 texts per kind.
+the concentration; stage 4 uses an LLM judge with 10 texts per kind,
+each one to three sentences long, so a neuron that fires only on
+structure a short text cannot hold (a candidate mention deep in a long
+multi-document context) reads as illegible; the test does not separate
+that from a neuron with no simple description.

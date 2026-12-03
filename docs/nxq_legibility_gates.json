@@ -1,0 +1,2879 @@
+{
+ "summaries": {},
+ "stage4": {
+  "sets": {
+   "source": {
+    "n": 64,
+    "win_rate": 0.09375,
+    "outcomes": {
+     "win": 6,
+     "tie": 58,
+     "lose": 0
+    },
+    "bins": {
+     "answer format": 3,
+     "document reference": 0,
+     "entity / copy": 52,
+     "other": 9
+    },
+    "fire_rate_mean": {
+     "positive": 0.028125,
+     "near_miss": 0.0140625,
+     "distant": 0.009375000000000001
+    },
+    "fire_scale_median": 3.7085937500000004,
+    "by_pole": {
+     "-1": {
+      "n": 34,
+      "wins": 2
+     },
+     "1": {
+      "n": 30,
+      "wins": 4
+     }
+    },
+    "top": {
+     "16": {
+      "n": 16,
+      "wins": 0
+     },
+     "32": {
+      "n": 32,
+      "wins": 2
+     }
+    }
+   },
+   "random": {
+    "n": 64,
+    "win_rate": 0.546875,
+    "outcomes": {
+     "win": 35,
+     "tie": 19,
+     "lose": 10
+    },
+    "bins": {
+     "answer format": 7,
+     "document reference": 2,
+     "entity / copy": 22,
+     "other": 33
+    },
+    "fire_rate_mean": {
+     "positive": 0.40625,
+     "near_miss": 0.2875,
+     "distant": 0.040625
+    },
+    "fire_scale_median": 1.5203125,
+    "by_pole": {
+     "1": {
+      "n": 64,
+      "wins": 35
+     }
+    }
+   },
+   "matched": {
+    "n": 64,
+    "win_rate": 0.34375,
+    "outcomes": {
+     "win": 22,
+     "tie": 29,
+     "lose": 13
+    },
+    "bins": {
+     "answer format": 6,
+     "document reference": 1,
+     "entity / copy": 21,
+     "other": 36
+    },
+    "fire_rate_mean": {
+     "positive": 0.24843749999999998,
+     "near_miss": 0.153125,
+     "distant": 0.021875000000000002
+    },
+    "fire_scale_median": 2.3466796875,
+    "by_pole": {
+     "-1": {
+      "n": 34,
+      "wins": 8
+     },
+     "1": {
+      "n": 30,
+      "wins": 14
+     }
+    }
+   }
+  },
+  "source_minus_random": {
+   "diff": -0.453125,
+   "ci": [
+    -0.59375,
+    -0.3125
+   ]
+  },
+  "prediction_45": {
+   "pass": false
+  },
+  "lever_neurons_less_legible": true,
+  "neurons": [
+   {
+    "key": "source:25:7341",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 8.1421875,
+    "explanation": "This neuron responds to proper nouns and named entities, especially the beginnings of place names, people, organizations, and title-like capitalized words in encyclopedic or list-like text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:28:13881",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.7796875,
+    "explanation": "This neuron strongly responds to proper nouns and title-like tokens in biography/listing contexts, especially organization or nationality/place names and pluralized label words like \u201cAwards,\u201d \u201cWorld War,\u201d \u201cUnited States,\u201d \u201cHomes,\u201d or \u201csingles,\u201d rather than to the surrounding descriptive prose.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:15782",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.61875,
+    "explanation": "This neuron responds to the beginnings of proper nouns and named entities, especially when a capitalized word is being completed or introduced in text (e.g., place names, surnames, organizations, and headline-style titles).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:2616",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.8859375,
+    "explanation": "This neuron responds to words that complete common phrases as a specific familiar noun or adjective in a descriptive context, especially proper nouns and standard collocations like geographic names, parts of names, or fixed expressions.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:10836",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 8.890625,
+    "explanation": "This neuron responds to location-name tokens and other proper nouns that are often part of geographic or biographical named entities, especially words like place names, nationalities, and surnames in encyclopedia-style text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:6242",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 6.7375,
+    "explanation": "This neuron responds to proper nouns and specific named entities\u2014especially organizations, places, and surnames\u2014appearing in newsy or factual text, rather than to the surrounding generic wording.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:3626",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 2.43046875,
+    "explanation": "This neuron responds to text about dates, times, and scheduled events or announcements, especially when a numeric date/time expression or calendar formatting like month/day, \u201cSat.\u201d, \u201cp.m.\u201d, or \u201c2013/2014/2036\u201d appears.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:8710",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 6.5296875,
+    "explanation": "This neuron responds to tokens that begin or complete proper names, especially title-cased names of people, places, organizations, or works, rather than ordinary lowercase words or numbers.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:14623",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 1.8984375,
+    "explanation": "This neuron responds to tokens that begin or complete well-known proper nouns and fixed multiword names\u2014especially names of people, places, organizations, brands, and titles\u2014so it fires on the distinctive word pieces inside named entities rather than on ordinary common words or punctuation.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:23:4320",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 5.396875,
+    "explanation": "This neuron responds to the beginnings of proper nouns and names\u2014especially capitalized multiword or title-like entities, places, people, and organizations, often when the next token completes a familiar name or word.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:14049",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.009375,
+    "explanation": "This neuron responds to proper nouns and title-like named entities, especially when a word is being completed as part of a recognized name or phrase (e.g., countries, organizations, people, works, and branded terms), rather than to ordinary common-word uses or unrelated partial strings.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:926",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 12.690625,
+    "explanation": "This neuron responds to tokens that begin or complete specific proper nouns, technical terms, and named entities in running text\u2014especially when the word is a continuation of a larger phrase or title (e.g., \u201ccorrosive,\u201d \u201cNigerian/Lake Victoria,\u201d \u201ctelevision,\u201d \u201cKilling Joke,\u201d \u201cWorld War II,\u201d \u201cNorth Africa,\u201d \u201cExpeditionary Force\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:28:736",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 2.87265625,
+    "explanation": "This neuron responds to year-like numeric tokens in dates and time references, especially when they appear in phrases such as \u201cin 2019\u201d or \u201csince 2002,\u201d and it tends to fire on the digit token within a longer year rather than on nearby ordinary words.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:25:16724",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 8.909375,
+    "explanation": "This neuron responds to the middle of proper names of people, places, and titles\u2014especially short name fragments or surname prefixes like \u201cVan,\u201d \u201cMac,\u201d \u201cSol,\u201d or \u201cTurner\u201d inside entity-rich text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:26:6015",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 5.0421875,
+    "explanation": "This neuron responds to proper nouns and names when they appear immediately before or as part of geographic, institutional, or personal identifiers in factual prose, especially place names, organizations, and dates/labels.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:5729",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.721875,
+    "explanation": "This neuron fires on tokens that complete or strongly cue named entities and nationality/demonym or ordinal phrases, especially country/region/city names and list-like geographic facts such as \u201cnine,\u201d \u201cGreek,\u201d \u201cMontreal,\u201d \u201cUnion,\u201d \u201csoutheastern,\u201d \u201cpart,\u201d \u201ceast,\u201d \u201cAustria,\u201d \u201csecond,\u201d and \u201celeven.\u201d",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:15631",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 3.56328125,
+    "explanation": "This neuron responds to words and phrases naming concrete nouns that fit into catalog-like, domain-specific lists or definitions of categories/classes, especially in technical or product/organization contexts.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "source:31:3665",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 4.24609375,
+    "explanation": "This neuron responds to the beginnings of named entities and words after common prefixes or within proper names\u2014especially the first few letters of place names, surnames, organizations, and hyphenated/abbreviated forms.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:3189",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.19921875,
+    "explanation": "This neuron fires on tokens that are parts of words inside phrases mentioning language or form examples/word components, especially hyphenated or split morphemes and similar suffix/prefix fragments, rather than on whole standalone words.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "source:31:4510",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.803125,
+    "explanation": "This neuron responds to proper nouns and named entities in encyclopedic prose, especially place and organization names and other capitalized topic words that appear in definitional phrases.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:11138",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.75078125,
+    "explanation": "This neuron responds to tokens that are the second half of split words and names\u2014especially simple continuation subwords like \u201cHe\u201d, \u201cof\u201d, \u201cWendy\u201d, \u201caudio\u201d, \u201cport\u201d, or digits completing years\u2014rather than to the full standalone words themselves.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:5809",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 5.95625,
+    "explanation": "This neuron responds to tokens that complete or strongly cue proper names, category labels, or list items in encyclopedic/textual lists\u2014especially when a specific entity name follows a generic headword or appears as one item in a series (e.g., company/product names, places, people, or terms like \u201cPainter[s],\u201d \u201cMonster,\u201d \u201cVancouver,\u201d \u201cNewman,\u201d \u201cTunisia,\u201d \u201cEligibility,\u201d \u201cSerials\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:9272",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.94140625,
+    "explanation": "This neuron responds to lowercase function words and common grammatical/morphological continuations that follow a preceding context, especially small stopwords and word endings like \u201cthe,\u201d \u201cI,\u201d \u201cdon\u2019t,\u201d \u201cunder-,\u201d \u201c-old,\u201d and numbered or alphanumeric list fragments, rather than to any specific topic.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:5307",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.75859375,
+    "explanation": "This neuron responds to text that is spelling out proper nouns or fixed multiword names by their exact letter sequences, especially when the current token is a short prefix like \u201cRem\u201d, \u201cAstr\u201d, \u201c-M\u201d, \u201cSan\u201d, \u201cJ\u201d, or \u201cTh\u201d within a larger word or name.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:85",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 5.0765625,
+    "explanation": "This neuron responds to tokens that begin proper names or common phrases following geographic or institutional location prepositions like \u201cin/at/of\u201d in encyclopedia-style text, especially place names and demonyms (e.g., countries, states, counties, cities, regions).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:1096",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 1.635546875,
+    "explanation": "This neuron responds to proper names and institution/team/place names that are being completed from common prefixes or partial strings, especially in newsy/encyclopedic text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:16420",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.2375,
+    "explanation": "This neuron strongly responds to proper nouns and named entities, especially place names and organization/product names that appear as the head word of a title or location phrase.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:25:3804",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 8.0125,
+    "explanation": "This neuron responds to mid-word character sequences that complete proper nouns and other specific lexical items, especially when the surrounding context strongly suggests the full word or name (e.g. \u201cAnna [[Karen]] ina,\u201d \u201cGreta [[Swedish]],\u201d \u201cHarley,\u201d \u201cFox,\u201d \u201cFlowers\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:1282",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 1.721875,
+    "explanation": "This neuron responds to tokens that begin or complete proper names, titles, or domain-specific terms in structured text, especially when they appear as part of lists, dates, addresses, people/place names, or quoted/technical phrases.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:2012",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 6.109375,
+    "explanation": "This neuron responds to tokens that complete multiword names and technical terms by matching the next morpheme or word part in a familiar phrase or proper noun, especially when the preceding context strongly constrains the exact completion.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:16233",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 3.53828125,
+    "explanation": "This neuron responds to proper-noun-like words and names, especially capitalized entities, products, places, or people appearing in article-style text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:30:4698",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 7.21875,
+    "explanation": "This neuron responds to word-initial fragments that complete uncommon proper nouns and named entities, especially places, people, institutions, and titles in encyclopedic text, where the active token is the distinctive prefix of the entity being spelled out.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:28:5815",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.0359375,
+    "explanation": "This neuron responds to text about completing a compound word or phrase in context, especially near word boundaries where the final token is a common standalone word or word-part that finishes a familiar expression.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:796",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 3.1484375,
+    "explanation": "This neuron responds to tokens that begin or complete common proper nouns, especially capitalized name fragments and fixed name-like substrings inside entities, titles, places, and organizations.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:22:1555",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 2.81484375,
+    "explanation": "This neuron responds to the beginnings of proper names\u2014especially capitalized surname or place-name prefixes and common name fragments that recur in biographies, locations, and entity lists\u2014such as \u201cHar-,\u201d \u201cSpen-,\u201d \u201cWin-,\u201d \u201cMil-,\u201d \u201cFab-,\u201d or \u201cLud-,\u201d rather than to the surrounding sentence meaning.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "source:29:7165",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 8.175,
+    "explanation": "This neuron responds to text containing the name \u201cChicago\u201d or common word fragments/endings that look like the middle of a proper noun or technical term, especially in contexts listing or continuing a word.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:30:262",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 7.5109375,
+    "explanation": "This neuron responds to tokens that are the beginnings of capitalized proper nouns and named entities\u2014especially place names, people, organizations, and brand names\u2014when they appear in running text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:13711",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 5.3265625,
+    "explanation": "This neuron responds to tokens that begin proper names of places, institutions, or entities after a preceding context strongly constraining a specific named entity, especially where the active token completes a recognizable proper noun.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:28:6547",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 4.3875,
+    "explanation": "This neuron responds to text that is completing or emphasizing a known proper name, title, or technical term by strongly activating on the final morpheme or word fragment that finishes it (e.g., \u201cIndo-\u201d, \u201cFormula\u201d, \u201c-ner\u201d, \u201c-bars\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.1,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "source:19:2502",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 3.33046875,
+    "explanation": "This neuron responds to snippets containing names, dates, and terms associated with Wikipedia-style biographical or historical entries, especially when a token completes a proper noun, year, or title-like phrase in structured encyclopedic text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:20:1886",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.49140625,
+    "explanation": "This neuron responds to the middle token of proper names and specific named entities that appear as part of lists, titles, or factual prose, especially when the surrounding context is a Wikipedia-like sentence or directory-style enumeration.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:7933",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 5.44609375,
+    "explanation": "This neuron fires on tokens that complete or reveal named entities and proper nouns, especially around geographic names, organizations, years, and article/URL fragments in text about people, places, and institutions.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:27:15800",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.385546875,
+    "explanation": "This neuron responds to text containing proper nouns and multiword entity names, especially when a capitalized word or abbreviation is completed as part of a place, organization, product, or person name.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:28:6672",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.11796875,
+    "explanation": "This neuron responds to tokens that complete or strongly identify proper nouns and location/name phrases\u2014especially country, city, state, institution, and title fragments (e.g., \u201cItaly,\u201d \u201cChicago,\u201d \u201cIcelandic,\u201d \u201cDelaware,\u201d \u201cCanarias\u201d)\u2014rather than to the surrounding sentence content.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:16:12183",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 1.867578125,
+    "explanation": "This neuron responds to named entities and factual appositives or list-style continuations that often appear immediately after a comma, especially in news/web text mentioning people, places, organizations, or titles.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:30:11235",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 1.855078125,
+    "explanation": "This neuron responds to text about web/list-style pages that define or discuss named terms and entities, especially encyclopedia/article formatting and common noun or proper-name completions (e.g., \u201cSEO,\u201d \u201cDOS,\u201d \u201creal estate,\u201d \u201cToday,\u201d \u201cof India,\u201d \u201cU.S. state\u201d).",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:2429",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 2.46953125,
+    "explanation": "This neuron responds to text in Wikipedia-style biographical or list entries at punctuation and boundary tokens that introduce or close appositive place-name phrases, especially commas, parentheses, periods, and common location names.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:21:11943",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 4.9171875,
+    "explanation": "This neuron responds to words, abbreviations, and name fragments that complete or strongly suggest proper nouns and multiword names/titles, especially in contexts where a token is finishing a familiar entity name or phrase.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:26:9751",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 4.378125,
+    "explanation": "This neuron responds to proper nouns and terms strongly associated with public names, places, brands, organizations, titles, and other named entities, especially in contexts that read like lists, descriptions, or biographical/reference text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:16:15100",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 1.925,
+    "explanation": "This neuron responds to proper names and noun phrases in biographical or encyclopedic text, especially at boundaries where a name or title is being completed, such as after initials, within quoted work titles, or before appositive location/name continuations.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "source:16:2812",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 2.064453125,
+    "explanation": "This neuron responds to text listing items in a sequence or apposition, especially names, places, or entities introduced with punctuation like commas, parentheses, and \u201cand/to,\u201d often in biography-style descriptions.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:5021",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 5.3796875,
+    "explanation": "This neuron responds to names, places, organizations, and other proper nouns in text, especially when they appear as standalone capitalized entities within encyclopedic or list-like prose.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:10247",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.2015625,
+    "explanation": "This neuron responds to texts containing dates, numbers, and enumerated/list-like or tabular formatting, especially with punctuation-heavy snippets such as headings, itemized options, and numeric expressions.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:30:12062",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 2.045703125,
+    "explanation": "This neuron responds to words and fragments strongly associated with commercial or instructional web text, especially common promotional/customer-service nouns and verbs like \u201cdigital,\u201d \u201cproducts,\u201d \u201cfundraising,\u201d \u201ccleaning,\u201d \u201ccater,\u201d and \u201ccleaner,\u201d in generic SEO-like or ad-copy contexts.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:8820",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.2125,
+    "explanation": "This neuron responds to words that complete or are part of a proper noun or title, especially the second half of a familiar compound name or phrase (e.g., \u201cSavvy,\u201d \u201cGrand,\u201d \u201cAbode,\u201d \u201cUnstoppable,\u201d \u201cBloodline,\u201d \u201cScarecrow\u201d), rather than to the surrounding sentence meaning.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:4980",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 4.58359375,
+    "explanation": "This neuron strongly responds to tokens that complete or appear inside named entities and familiar proper nouns\u2014especially place names, people, organizations, titles, and numbered/name-like patterns (e.g., \u201cOhio,\u201d \u201cFort,\u201d \u201cGolden,\u201d \u201cFilm,\u201d \u201cSpencer,\u201d \u201cSnow,\u201d \u201cCool,\u201d \u201c1,\u201d \u201c2\u201d) rather than ordinary function words or generic prose.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:11:3367",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 1.088671875,
+    "explanation": "This neuron responds to text featuring proper names and entities whose surface form contains an unusual or characteristic syllable cluster, especially the end or middle of names/words like \u201c-in,\u201d \u201c-ar,\u201d \u201c-el,\u201d \u201c-ind,\u201d or similar name-like continuations in titles, lists, and biographies.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.2,
+     "distant": 0.4
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "source:17:11337",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 1.577734375,
+    "explanation": "This neuron responds to proper names and proper-noun continuations, especially named entities appearing as part of lists or biographical/article text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:24:11274",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 4.9890625,
+    "explanation": "This neuron responds to tokens that complete or strongly suggest a word or phrase in a title or noun phrase, especially as a prefix/suffix continuation in names, compounds, and category labels (for example completing \u201cMo[ndscheiner],\u201d \u201cMinerals,\u201d \u201cReprinted,\u201d \u201cCubs,\u201d \u201cAbout,\u201d \u201cTreo,\u201d \u201cBoard,\u201d or \u201cHoodia\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:29:9327",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 3.17890625,
+    "explanation": "This neuron responds to text that mentions specific proper nouns in geographic, historical, or organizational contexts\u2014especially the beginning of named entities like places, countries, cities, regions, or institution names\u2014rather than merely any noun or common word.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:6432",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 3.66640625,
+    "explanation": "This neuron responds to token boundaries that complete or disambiguate proper nouns, especially names of places, people, organizations, or years inside Wikipedia/news-style text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:11742",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.53515625,
+    "explanation": "This neuron responds to tokens that are the start of proper names of places, people, or organizations, especially when a familiar multiword name is being completed after a preceding partial fragment or title.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.3,
+     "distant": 0.1
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:31:5851",
+    "set": "source",
+    "pole": -1,
+    "fire_scale": 2.10546875,
+    "explanation": "This neuron responds to exact token fragments and substring patterns inside text, especially common standalone words, prefixes/suffixes, numbers, and name/word pieces that appear as part of larger strings rather than to a single semantic topic.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "source:25:5279",
+    "set": "source",
+    "pole": 1,
+    "fire_scale": 3.86015625,
+    "explanation": "This neuron responds to token fragments that complete branded or compounded proper nouns and set phrases, especially mid-word pieces like \u201c-size,\u201d \u201cwrap,\u201d \u201cdata,\u201d \u201cCou,\u201d \u201cLap,\u201d or \u201cIMS\u201d that appear in names, product labels, and technical terms rather than ordinary standalone words.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:30:7426",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.43203125,
+    "explanation": "This neuron responds to punctuation and formatting tokens that appear in structured text, especially commas, periods, colons, parentheses, hyphens, slashes, and bracket-like separators in dates, citations, lists, and contact-information layouts.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:28:6707",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.93046875,
+    "explanation": "This neuron responds to noun tokens naming small physical parts, accessories, or components in product listings and DIY descriptions\u2014especially things like core, paint, bullet, glass, fittings, wastes, wheels, chain, fan, jars, or hardware\u2014rather than the surrounding sentence topics.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.7,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:22:13479",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.57421875,
+    "explanation": "This neuron responds to boundary/organizational cue words that introduce a piece of structured information or continuation\u2014especially list-like or document-navigation terms such as \u201cversion(s),\u201d \u201ccopy,\u201d \u201cfew,\u201d \u201cmost,\u201d \u201cof,\u201d \u201c:,\u201d \u201clook,\u201d \u201cfollow,\u201d \u201csome,\u201d \u201cdetail,\u201d \u201ca,\u201d \u201cto,\u201d \u201cI,\u201d \u201cPump,\u201d and \u201cadditional\u201d\u2014rather than to a single topic, with the common pattern being a noun phrase that signals a specific item, section, or added element.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:8:12703",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.82109375,
+    "explanation": "This neuron responds to food-related text, especially cooking instructions and recipe contexts involving preparation verbs and ingredient names like boil, peel, bake, potatoes, crab, and ribs.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 0.8,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:26:13062",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.8970703125,
+    "explanation": "This neuron responds to token sequences that begin or continue an article-like definition or description of a named entity or term, especially after a head noun/title or before a parenthetical/clarifying appositive, such as \u201cX is/was \u2026\u201d or \u201cthe \u2026 of \u2026,\u201d rather than to arbitrary occurrences of the same surface word.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.3,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:9:17164",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 4.59453125,
+    "explanation": "This neuron responds to temporal-reference phrases marking a time in the recent past or present, especially expressions like \u201cearlier this year/month,\u201d \u201ca few weeks ago/back,\u201d or a named month/date used as a recency anchor.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 0.6,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:26:3",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 5.8265625,
+    "explanation": "This neuron responds to sports- and competition-related terminology, especially the words that complete named events and competitions like \u201cOpen,\u201d \u201cTournament,\u201d \u201cClassic,\u201d \u201cGames,\u201d \u201cNight,\u201d \u201ctitles,\u201d and \u201cleague-like\u201d or \u201ctour-level\u201d context.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:22:779",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 5.8140625,
+    "explanation": "This neuron responds to phrases about making or presenting a list, especially the noun/verb \u201clist\u201d in contexts like \u201cmake a list,\u201d \u201cthe list,\u201d \u201clist of,\u201d or \u201clisted below,\u201d rather than merely any similar-looking word.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.6,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:23:15814",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.7,
+    "explanation": "This neuron strongly responds to the tokenized names of countries, regions, and related geographic entities\u2014especially when they appear in a descriptive encyclopedic context like \u201cNorthern Europe,\u201d \u201cEast Asia,\u201d \u201cJapan,\u201d or \u201cwest.\u201d",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:11:9292",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.055078125,
+    "explanation": "This neuron responds to relative-clause continuations and related verb forms after noun phrases\u2014especially function words like \u201cwho,\u201d \u201cwhich,\u201d \u201cthat,\u201d and verbs like \u201cwant/able/committed/wondering/engaged\u201d when introducing the predicate of a descriptive clause about a person or thing.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:6:1322",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.57109375,
+    "explanation": "This neuron responds to quantitative expressions of addition or subtraction expressed with verbs and particles like \u201cadd,\u201d \u201ctake off,\u201d \u201cshave off,\u201d \u201cknock off,\u201d \u201cadd to,\u201d \u201ctake a chunk out of,\u201d or \u201cadd 90,000/209/46,\u201d especially in contexts of amounts, percentages, runs, square feet, or money.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 1.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:12:2363",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.53447265625,
+    "explanation": "This neuron responds to token boundaries and punctuation/formatting markers\u2014especially quotation marks, parentheses, hyphens, periods, and other symbols that occur at the start or end of words, numbers, and measurements.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.3,
+     "distant": 0.2
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:28:2448",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.7392578125,
+    "explanation": "This neuron responds to tokens that complete or belong to discourse-marking function-word phrases and fixed multiword expressions\u2014especially short common words or punctuation at phrase boundaries like \u201cof,\u201d \u201cthe,\u201d \u201cYes,\u201d \u201cNo,\u201d commas, periods, and parts of names/words that are being resolved in context.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 0.7,
+     "distant": 0.3
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:8:6196",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 4.8,
+    "explanation": "This neuron responds to language about roster/asset movement and status changes\u2014especially sports trades, acquisitions, claims, deals, deadlines, unrestricted free agency, distributions, and spin-offs\u2014often firing on the key word marking the transfer or separation event.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.5,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:25:11866",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 3.17734375,
+    "explanation": "This neuron responds to sentence-initial or sentence-boundary punctuation tokens\u2014especially periods, hyphens, plus signs, parentheses, and quote marks\u2014when they appear as separators before a new clause, list item, citation, or continuation.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:5:632",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.58125,
+    "explanation": "This neuron responds to words and phrases involving \u201cremain/remaining\u201d and similar self-directed or continuative actions in grammatical contexts where a noun or pronoun completes a fixed expression or name-like token sequence.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 0.3,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:7:2957",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.109375,
+    "explanation": "This neuron responds to words or word pieces naming things with an oval/circular, ring-like, spiral, radial, or wedge-like shape (often as parts of compounds like \u201coval-shaped,\u201d \u201crings,\u201d \u201cspiral,\u201d \u201cradial,\u201d \u201cequatorial,\u201d or \u201ctriangle\u201d), and it does not just fire for unrelated uses of the same spelling.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.6,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:0:11233",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.04327392578125,
+    "explanation": "This neuron responds to occurrences of the word \u201cBelarus\u201d and, more broadly, to capitalized place-name tokens and related geographic/political terms in encyclopedia-like text, especially in country/region lists and descriptions.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.8,
+     "near_miss": 0.9,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:6:1916",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.43720703125,
+    "explanation": "This neuron responds to mid-word occurrences of proper names, especially when the context is a title, list, or descriptive bio and the trigger token is part of a well-known multi-token name or acronym.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:2:7030",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.603125,
+    "explanation": "This neuron responds to the suffix-like substring \u201c-ing\u201d in word-final positions, especially when it appears as part of common gerunds or present-participle/nominalized forms in surrounding prose.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 0.3,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:1:14124",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.308642578125,
+    "explanation": "This neuron responds to words and names ending in the suffix \u201c-ar\u201d (often proper nouns, surnames, places, or terms containing that exact substring), especially when the model is processing the \u201car\u201d sequence inside the word.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:11:16525",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.68203125,
+    "explanation": "This neuron responds to text mentioning proper names and titles of people, especially biographical or encyclopedic passages where a surname is being completed or introduced.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:17:6424",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.668359375,
+    "explanation": "This neuron responds to connective/discourse phrases and collocations that mark an explanatory or argumentative continuation\u2014especially common function words and fixed expressions like \u201cit\u2019s,\u201d \u201cto,\u201d \u201cinto,\u201d \u201cparticularly,\u201d \u201cspecifically,\u201d \u201cdistinction,\u201d and similar setup language in fluent prose.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:0:12729",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.0431396484375,
+    "explanation": "This neuron responds to words and phrases naming institutions, academic or professional bodies, and formal categories/fields\u2014especially proper nouns and titles ending in suffixes like \u201c-ology,\u201d \u201c-graphy,\u201d \u201c-ary,\u201d \u201c-tery,\u201d \u201c-man,\u201d or \u201c-gallery,\u201d such as \u201cLaboratory,\u201d \u201cGallery,\u201d \u201cPresbytery,\u201d \u201cAnthony\u2019s,\u201d and \u201cGeography.\u201d",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 0.4,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:2:7590",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.7275390625,
+    "explanation": "This neuron fires on dates and event/article datelines, especially the year or date token in newsy headers and announcements.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.3,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:10:16011",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.709375,
+    "explanation": "This neuron responds to the names of U.S. and other geographic counties/cities, especially when a location is being identified as the county seat or part of a place-name list (e.g., \u201cMecklenburg County,\u201d \u201cDavidson County,\u201d \u201cClay County,\u201d \u201cMidlothian,\u201d \u201cCharlotte,\u201d etc.).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:11:3808",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.607421875,
+    "explanation": "This neuron responds strongly to the relative-pronoun token introducing a restrictive clause that modifies a nearby person or plural noun\u2014especially in newsy prose after a comma, with patterns like \u201cthe team, who\u2026,\u201d \u201ca man who\u2026,\u201d \u201cthe books, which\u2026,\u201d or \u201coutside whose office\u2026\u201d.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:5:104",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.392578125,
+    "explanation": "This neuron responds to the acronym \u201cIA\u201d appearing in many specific organizations and phrases, especially names like CBA, NZIA, AIA, RCIA, RIAA, and similarly word-like abbreviations, rather than to the surrounding semantic topic.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:25:16474",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.165625,
+    "explanation": "This neuron responds to the beginnings of quoted speech or direct quotations, especially when a citation, attribution, or news/article context is about to follow.",
+    "bin": "document reference",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:30:11747",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.0423828125,
+    "explanation": "This neuron responds to proper nouns and named entities\u2014especially location, institution, and organization names in running text, rather than ordinary common nouns or syntactically similar words.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:24:13589",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.2271484375,
+    "explanation": "This neuron responds to tokens that complete or continue common written-language forms that are being explicitly queried or explained in text\u2014especially function words and word-part completions inside sentence-level instructional, conversational, or list-like contexts (e.g., \u201cwhether,\u201d \u201cof,\u201d \u201canswer,\u201d \u201cif,\u201d \u201cwhat,\u201d \u201cyour,\u201d \u201cone,\u201d or a mid-word completion like \u201cTag\u201d in \u201cTagger\u201d).",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.1,
+     "distant": 0.2
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:3:3491",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.42626953125,
+    "explanation": "This neuron responds to proper names and place names that contain the string \u201c-ag-\u201d or similar name-like orthographic fragments (especially in titles and locations like Chicago/Chicago-land, and other capitalized names), firing on the named-entity substring itself rather than the surrounding context.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:6:9474",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.269140625,
+    "explanation": "This neuron responds to phrases meaning something is supplied, included, or comes as part of a product or package, especially in product descriptions like \u201ccomes with,\u201d \u201cincluded,\u201d \u201cbundled,\u201d \u201cpackaged with,\u201d or \u201cships with.\u201d",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 1.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:22:14185",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 3.74921875,
+    "explanation": "This neuron responds to tokens that complete names, technical terms, and labels in astronomy/space-and-science contexts, especially word endings or exact substrings like \u201c-ary,\u201d \u201c-ator,\u201d \u201cspacecraft,\u201d \u201ccomet,\u201d \u201cion,\u201d and other domain-specific completion cues rather than general-topic words.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.6,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:11:3776",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.58232421875,
+    "explanation": "This neuron responds to proper nouns and named entities, especially the middle or final parts of uncommon names and titles in biographical, encyclopedic, and product-like text, rather than to ordinary words with similar spelling.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:0:14985",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.05211181640625,
+    "explanation": "This neuron responds to text mentioning place names and locations in Wikipedia-like geographic descriptions, especially when the target token is part of a proper noun for a city, region, or country subdivision such as Manila, foothills, Hommelvik, Jambi, Lombok, or Turkish place names.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.8,
+     "near_miss": 0.4,
+     "distant": 0.2
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:15:9222",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.9970703125,
+    "explanation": "This neuron responds to boundary-marking punctuation and formatting in lists or catalog-like prose\u2014especially commas, semicolons, periods, parentheses, hyphens, and bracket-like separators that introduce appositives, citations, or definition-style asides.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.3,
+     "distant": 0.1
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:0:14407",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.06143798828125,
+    "explanation": "This neuron responds to the French/Spanish/Latin article \u201cla\u201d and related \u201cLa/La\u201d at the start of proper names, place names, titles, and set phrases, especially in Romance-language contexts.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.4,
+     "distant": 0.5
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:20:7907",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.973828125,
+    "explanation": "This neuron responds to words or phrases that explicitly modify, clarify, or frame the preceding statement as an aside or emphasis, especially discourse markers and parenthetical adjectives/adverbs like \u201cindeed,\u201d \u201cfact,\u201d \u201cotherwise,\u201d \u201cunique,\u201d \u201ccrucially,\u201d \u201ccorresponding,\u201d and similar explanatory insertions.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:27:5481",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.2068359375,
+    "explanation": "This neuron responds to date-and-time formatting and related timestamp/edit metadata in text, especially month/day/year strings with times, \u201cAM/PM,\u201d \u201cPosted on\u2026,\u201d \u201cedited,\u201d and similar log-like or forum-post timestamps.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:7:4202",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.5359375,
+    "explanation": "This neuron responds to proper names, especially surnames or full names of people in news-like text, firing on the token fragment inside a person\u2019s name.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.1
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:0:9645",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.0811767578125,
+    "explanation": "This neuron responds to the \u201c-ch\u201d / \u201c-chn\u201d / \u201c-cher\u201d / \u201c-che\u201d / \u201c-chy\u201d cluster in words, especially German/French-looking or \u201c-tech/aching/chy\u201d substrings that contain the letters ch/che/chn/cher/chy.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.3,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:27:6825",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 6.1625,
+    "explanation": "This neuron fires on text containing parenthetical or appositive attribution of a quoted or paraphrased claim to a person, especially in news or biographical prose (e.g., \u201cX said,\u201d \u201ccritic Y noted,\u201d \u201cby non-Muslims,\u201d \u201con one hand, on the other\u201d).",
+    "bin": "document reference",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:16:4219",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.830078125,
+    "explanation": "This neuron responds to common function words and short connective/prepositional continuations, especially high-frequency tokens like \u201cand,\u201d \u201cto,\u201d \u201cof,\u201d \u201cin,\u201d \u201cfor,\u201d \u201cwho,\u201d and similar grammatical glue in ordinary prose.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:9:8911",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.253515625,
+    "explanation": "This neuron responds to tokens that complete or strongly suggest a word describing a medical symptom or physical condition in symptom lists and health descriptions, especially terms ending in common suffixes like \u201c-ness,\u201d \u201c-ing,\u201d \u201c-as,\u201d \u201c-ol,\u201d or similar disease/attribute completions.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 1.0,
+     "distant": 0.1
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:28:6000",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 3.41640625,
+    "explanation": "This neuron responds to unit/quantity and numeric specification tokens in product listings or technical descriptions, especially measurements, sizes, counts, and formatted values like grams, quart, carton, 400 sq. ft., 120 ml, or 180\u2013410\u00b0F.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.3,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:11:10661",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.4986328125,
+    "explanation": "This neuron responds to proper names and technical/encyclopedic text containing embedded surnames, place names, or organization names\u2014especially when the target token completes a known multi-token name or category label.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:24:12103",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 3.7078125,
+    "explanation": "This neuron responds to words denoting formal business/legal-financial entities or roles in fraud, regulation, and corporate proceedings\u2014especially terms like clients, customers, bankruptcy, management, revenue, and advisory/service contexts.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:27:2731",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.865234375,
+    "explanation": "This neuron fires on words and short phrases that express a \u201cnext-step\u201d or \u201ccontinuation\u201d relation\u2014especially discourse markers like \u201cof,\u201d \u201cthe,\u201d \u201cthrough,\u201d \u201cand,\u201d \u201cdecision,\u201d \u201ctheir,\u201d and \u201cthem\u201d in contexts about a planned action, outcome, or explanatory link.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:18:13158",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 11.290625,
+    "explanation": "This neuron responds to the words **continuous/continuously** and especially to contexts describing something as a continuous, unbroken extent or urbanized/conurbation area, rather than merely any occurrence of the prefix **discont-** in unrelated words.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 1.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:7:14587",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.45537109375,
+    "explanation": "This neuron responds to proper names and named entities, especially multi-part surnames and place names that fit a \u201cnews/biography/article\u201d style context, with strongest activation on the distinctive name token itself.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.2,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:31:14342",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.799609375,
+    "explanation": "This neuron fires on proper names and abbreviations in text\u2014especially when a capitalized name or acronym is being introduced, quoted, or completed in a way that marks a specific entity or title rather than ordinary prose.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:20:5145",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 4.9421875,
+    "explanation": "This neuron responds to retail business names and signage, especially store/company names in shopping and commerce contexts, and it tends to fire on the name-like word or fragment itself rather than on nearby generic retail terms.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.8,
+     "near_miss": 0.8,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:23:16816",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 3.684375,
+    "explanation": "This neuron responds to text about environmental sustainability and recycling, especially words related to reusable, compostable, waste/recycling materials and initiatives.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.6,
+     "near_miss": 0.7,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:18:8357",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.664453125,
+    "explanation": "This neuron strongly responds to the function word \u201cit\u201d in clause-initial, expository or generic constructions where \u201cit\u201d refers back to a whole preceding idea or sets up a formal statement, rather than to a concrete noun.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:28:234",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.46640625,
+    "explanation": "This neuron responds to tokens that denote labels or entries in structured informational text\u2014especially table/list headings, field names, and metadata terms like \u201cland,\u201d \u201cdate,\u201d \u201cregistered,\u201d \u201clink,\u201d \u201cstock,\u201d \u201crail,\u201d or similar noun-like document labels.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.6,
+     "distant": 0.1
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:11:13266",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.204052734375,
+    "explanation": "This neuron responds to text about the spelling, breaking, or identification of words/names as substrings or tokens within larger names, titles, acronyms, and jargon-like terms, especially when the target token is part of a split word or quoted/cited proper noun.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.4,
+     "distant": 0.3
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:14:15070",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 2.294140625,
+    "explanation": "This neuron responds to English text mentioning people\u2019s names, especially the surname in a full proper-name mention of public figures, politicians, athletes, or academics.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:23:1005",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 3.5140625,
+    "explanation": "This neuron responds to strings containing a digit or numeric value embedded in structured text, especially addresses, dates, prices, model numbers, page/volume numbers, phone numbers, years, or other formatted identifiers.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:23:13124",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 4.03984375,
+    "explanation": "This neuron responds to tokens that are the beginnings or completions of proper names and well-known named entities\u2014especially people, places, titles, and character names in literary, mythological, and cultural text\u2014rather than ordinary words in general.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "random:25:15653",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.7953125,
+    "explanation": "This neuron responds to proper nouns and named entities that complete a place, organization, title, or technical term\u2014especially when the target token is a short suffix or component like \u201c-ia,\u201d \u201c-ion,\u201d \u201cHall,\u201d \u201cCup,\u201d \u201cGames,\u201d or a brand/model abbreviation.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:23:9769",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.996484375,
+    "explanation": "This neuron responds to words and phrases that complete or strongly cue administrative/organizational boilerplate lists and formal policy/legal text, especially when they introduce a specific category, condition, or label in documents about government, education, or public information.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "random:30:5455",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 1.966796875,
+    "explanation": "This neuron responds to words that denote an entity\u2019s larger encompassing container or organizational unit in an explanatory definition or membership relation, such as \u201ccore,\u201d \u201crecord,\u201d \u201cmunicipality,\u201d \u201ccontainer,\u201d \u201cmain page,\u201d \u201cmetropolitan area,\u201d or \u201cuniversity system.\u201d",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.3,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "random:4:795",
+    "set": "random",
+    "pole": 1,
+    "fire_scale": 0.3380859375,
+    "explanation": "This neuron responds to mid-word or whole-word tokens that are geographic place names and place-like proper nouns, especially less-common towns, regions, islands, municipalities, and surnames embedded in article-style text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.2,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:25:7445",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.9328125,
+    "explanation": "This neuron responds to the word \u201cof\u201d in causal/explanatory phrases, especially in contexts describing reasons, effects, or conditions (e.g., \u201cbecause of,\u201d \u201cdue to,\u201d \u201cbecause of the interplay\u201d), and also fires on nearby semantically similar cause/constraint words like \u201cprevents,\u201d \u201cthat,\u201d or \u201cdangerous\u201d in explanatory, descriptive prose.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:28:302",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.55234375,
+    "explanation": "This neuron responds to text about names, places, or descriptive phrases being completed by a likely next word or morpheme\u2014especially when the context strongly constrains a common English continuation or transliterated/foreign-word boundary.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:31:871",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.155859375,
+    "explanation": "This neuron responds to the beginning of a new clause or instruction marked by a highly predictable continuation point, especially in procedural or recipe-like text where a common word or token such as \u201cAdd,\u201d \u201cin,\u201d or a sentence start follows immediately.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.7,
+     "distant": 0.1
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:2707",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.922265625,
+    "explanation": "This neuron responds to words that complete a phrase about an event or state being described in relation to a person or situation\u2014especially common grammatical continuations after \u201cis/are/was/were,\u201d such as function words and complementing adjectives, nouns, or clauses that make the sentence read smoothly.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:31:11484",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 3.48671875,
+    "explanation": "This neuron responds to proper nouns and short named-entity fragments that look like brand names, organizations, places, or titles in running text, especially when they complete a recognizable name or phrase.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:15788",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.179296875,
+    "explanation": "This neuron responds to text mentioning formal named entities and administrative/organizational terms in a proper-noun-heavy context, especially names of institutions, committees, departments, services, leagues, or product series.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:1728",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.766796875,
+    "explanation": "This neuron responds to words that complete or advance a phrase in instructional, explanatory, or list-like prose\u2014especially common function words and general nouns/verbs like \u201cwant,\u201d \u201cyou,\u201d \u201cto,\u201d \u201cclose,\u201d \u201cdirectly,\u201d \u201cone,\u201d or plural-suffix completions\u2014rather than to any specific topic.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:29:12849",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.957421875,
+    "explanation": "This neuron fires on text about ordinal/categorical rankings and list-like identifiers such as hall-of-fame or retired-jersey numbers, report/URL-style fields, and similar \u201cnumberless\u201d structured phrases where a predictable noun follows a modifier like \u201cHall of Fame,\u201d \u201cwall of Fame,\u201d \u201cemail inbox,\u201d or \u201cpower/pressure number\u201d contexts.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.4,
+     "distant": 0.1
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:31:12600",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.80546875,
+    "explanation": "This neuron responds to text about concrete word completions and context that strongly predicts a specific next lexical item, especially in phrase-final or list-like settings where a common noun, function word, or punctuation/parenthetical continuation is being selected.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:23:3391",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.814453125,
+    "explanation": "This neuron responds to text about skin, hair, or body-care products and conditions, especially mentions of topical treatments, cosmetic ingredients, irritation, sensitivity, rashes, or hair damage/care.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.8,
+     "near_miss": 0.8,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:29:3584",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.983203125,
+    "explanation": "This neuron responds to words and phrases expressing quantitative or comparative completion/threshold relations\u2014especially \u201cadditional/origin/levels/fair share/more than/at least/to\u201d in contexts describing standards, limits, proportions, or goals.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:27:1631",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.41015625,
+    "explanation": "This neuron responds to words that are plausible continuations in the middle of proper names, titles, URLs, and other fixed multiword strings where the token completes a known lexical unit or orthographic pattern.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:28:16024",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.2611328125,
+    "explanation": "This neuron responds to text containing proper nouns and fixed phrases that follow or name a noun with an initial capitalized second word or title-like pattern such as \u201cClass,\u201d \u201cHall of Fame,\u201d \u201cinteractive computer services,\u201d \u201cdaily call sheet,\u201d \u201cPearl River Delta,\u201d or \u201ccrown colony,\u201d especially when the target token completes a common named-entity or technical collocation.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:25:10755",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.283203125,
+    "explanation": "This neuron responds to texts about canonical named entities and technical terms that are being introduced with appositive definitions or long-form abbreviations, especially proper nouns like \u201cNES,\u201d \u201cEntertainment System,\u201d \u201cRocky Mountains,\u201d and similar encyclopedia-style explanation patterns.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:26:15321",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.53828125,
+    "explanation": "This neuron responds to text about the words and concepts of viewing/visual perspective and imaging\u2014especially phrases like \u201cfield of view,\u201d \u201cpolarimetric imaging,\u201d and similar image-sensing or sight-related terminology.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.0,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:29:2905",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 3.11015625,
+    "explanation": "This neuron responds to phrases indicating a situation has returned to a safe, resolved, or improved state, especially completion or recovery markers like \u201cnow,\u201d \u201cfixed,\u201d \u201cunder control,\u201d \u201cresting,\u201d \u201cworks,\u201d \u201cwith,\u201d \u201cup,\u201d and similar words signaling that a problem or process has been successfully brought to a satisfactory outcome.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 1.0,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:3005",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.62109375,
+    "explanation": "This neuron responds to text about a word or phrase being completed, missing, expired, or otherwise only partially present\u2014especially with visible prefix/suffix fragments, placeholders, or fill-in-the-blank style completion cues.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.2,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:16246",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 4.546875,
+    "explanation": "This neuron responds to the closing bracket-like token that begins or completes a parenthetical or bracketed snippet in text, especially around article/list formatting and markup boundaries.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:27:12357",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.3056640625,
+    "explanation": "This neuron responds to proper nouns and named-entity mentions, especially person, place, organization, and product names appearing in journalistic or academic prose.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:1950",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.201953125,
+    "explanation": "This neuron responds to line breaks or page/comment boundaries immediately before a new sentence, paragraph, date, or quoted item begins, especially in forum/blog/news text where a new segment starts after a blank line or timestamp.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:27:417",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 3.00234375,
+    "explanation": "This neuron responds to numeric and word sequences where a token completes a common fixed phrase or unit label in lists, measurements, recipes, product descriptions, and bureaucratic/geographic enumerations (e.g., \u201cteaspoon,\u201d \u201cml,\u201d \u201cdouble,\u201d \u201cPass,\u201d \u201cmunicipalities,\u201d \u201cTianjin\u201d).",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:27:1537",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.50234375,
+    "explanation": "This neuron responds to text about things being launched, propelled, or otherwise moving by force or pressure\u2014especially dangerous or high-energy motion, impacts, and mechanisms like launchers, jumps, explosions, or objects being driven/broken apart.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.8,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:15420",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.33046875,
+    "explanation": "This neuron responds to sentence-initial or clause-internal punctuation and formatting markers that introduce a new segment or parenthetical/list-like continuation, especially commas, colons, parentheses, and brackets.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:29:2588",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 4.5171875,
+    "explanation": "This neuron responds to clause-final transition points that invite a direct follow-up or completion\u2014especially rhetorical or conversational prompts like \u201cif/too,\u201d \u201cthen,\u201d \u201c?,\u201d \u201cwould,\u201d \u201cto,\u201d \u201csee,\u201d or \u201cgive\u201d\u2014rather than to the surrounding topical content itself.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:27:14530",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.489453125,
+    "explanation": "This neuron responds to common English function words and punctuation that serve as high-frequency grammatical glue in running text, especially commas and short connectors like \u201cand,\u201d \u201cthe,\u201d \u201cthat,\u201d \u201cor,\u201d \u201cbe,\u201d and similar stopwords.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:27:1539",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 3.38359375,
+    "explanation": "This neuron responds to Wikipedia-style boundary punctuation and formatting in article leads and citations, especially quote marks, parentheses, ellipses, commas, and section-like tokens near the start of names or titles.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:29:9131",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.260546875,
+    "explanation": "This neuron responds to numerical quantities and measurements written as tokens of numbers or units in practical, often instructional or document-like text (e.g., percentages, dimensions, counts, fractions, dates, and measurements).",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:25:11083",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 5.3625,
+    "explanation": "This neuron responds to item lists and schedule/date patterns in sports or reference text, especially when a word like \u201cconference,\u201d \u201crepertoire,\u201d \u201cstandard(s),\u201d \u201cgames,\u201d or a year/month appears as part of a structured factual description.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:2361",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 5.5140625,
+    "explanation": "This neuron responds to the start of quoted or attributed speech/direct text\u2014especially article excerpts, press quotes, testimonials, and scripture lines introduced by words like \u201cIn,\u201d \u201cIf,\u201d \u201cThe,\u201d or a quote/opening punctuation mark.",
+    "bin": "document reference",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.0,
+     "distant": 0.1
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:3791",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 5.6296875,
+    "explanation": "This neuron responds to conversational text that marks a completed or emphasized phrase with closing punctuation or a follow-on connective, especially after common short function-word sequences like \u201cbeen,\u201d \u201cthat,\u201d \u201chave,\u201d \u201cmy,\u201d \u201cand,\u201d \u201cis,\u201d \u201cup,\u201d or \u201cratings,\u201d rather than to the semantic topic itself.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:27:8834",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.46484375,
+    "explanation": "This neuron responds to proper names and title-like noun phrases in text, especially familiar named entities like people, places, and characters.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:30:17355",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.74140625,
+    "explanation": "This neuron responds to short tokens that complete a familiar adjacent pair or ordinal phrase in text\u2014especially directional/time/sequence or contrast completions like \u201cwest,\u201d \u201ctomorrow,\u201d \u201csecond,\u201d \u201csame,\u201d \u201cyear,\u201d and similar word-in-context endings.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:28:13286",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.008203125,
+    "explanation": "This neuron responds to the start of a definitional or title-like noun phrase after a colon or article\u2014especially in encyclopedia-style prose where a term or concept is being introduced with phrases like \u201cis/was a,\u201d \u201cthe,\u201d or \u201cof.\u201d",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.3,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:9012",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.117578125,
+    "explanation": "This neuron fires on words or word-pieces that are common continuations in formal written prose, especially terms for offices, occupations, and technical nouns appearing in patterns like \u201cPrime Minister,\u201d \u201csoap opera,\u201d \u201cmachines,\u201d or \u201cnanometer,\u201d rather than on any single topic.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:22:12245",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 6.9140625,
+    "explanation": "This neuron responds to the phrase \u201cexpect\u201d or \u201clook\u201d in contexts of anticipating a future outcome or event, especially when preceded by modals or phrases like \u201ccan,\u201d \u201cshould,\u201d \u201cto,\u201d \u201cbe,\u201d or \u201chave been,\u201d and often in predictive or advisory language.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:29:16213",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.74921875,
+    "explanation": "This neuron responds to text about people or groups described by role-based noun phrases as the recipients, members, or participants of an organization, service, publication, event, or transaction, especially when the surrounding context explicitly names a category like readers, subscribers, customers, purchasers, investors, institutional investors, or allocators.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.5,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:30:11818",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 0.6048828125,
+    "explanation": "This neuron responds to commas, parenthetical punctuation, and other clause-boundary markers that typically introduce an explanatory or appositive continuation in formal explanatory prose.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.4,
+     "distant": 0.2
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:10158",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 3.14296875,
+    "explanation": "This neuron responds to mid-word completions and especially abbreviated or parenthetical terms being expanded into their full forms or first letters (e.g., \u201cAvailability\u201d in \u201cAZs,\u201d \u201cCouncil\u201d in \u201cCIS,\u201d \u201cDD\u201d in \u201cHDDs,\u201d \u201cTI\u201d in \u201cTIOM\u201d), often at a token boundary where a larger term is being spelled out or glossed.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:28:6315",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.50390625,
+    "explanation": "This neuron responds to sentence-initial section/title-style words and headings that introduce a formal topic, especially capitalized labels like \u201cObjective,\u201d \u201cHypothesis,\u201d or \u201cProposed,\u201d rather than ordinary content words in the body text.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.2,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:19:12",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.2703125,
+    "explanation": "This neuron responds to the beginnings of specific words in sports and other proper-noun contexts\u2014especially the first subword of names, titles, or category labels like \u201cPremier,\u201d \u201cLeague,\u201d \u201cwagon,\u201d \u201cgoals,\u201d \u201cAtletico,\u201d \u201cpractice,\u201d and \u201crelegation.\u201d",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.3,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:20:15107",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.8640625,
+    "explanation": "This neuron responds to text mentioning alphabetic labels, especially isolated letters or letter ranges used as names, indexes, or categories (e.g., A\u2013Z, A-F, A3, A35, J, N, aa, labels).",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:9624",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.58515625,
+    "explanation": "This neuron responds to tokens that are part of inline metadata and formatting markers in web/text snippets\u2014especially things like file listings, dates, prices, years, parentheses, and bracketed or punctuation-delimited structure in encyclopedia, catalog, or HTML-like text.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:27:6197",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.9609375,
+    "explanation": "This neuron fires on tokens that complete or strongly continue proper names of companies, organizations, products, schools, or place names, especially when the name is being introduced in a promotional or informational context.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:28:16469",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.96328125,
+    "explanation": "This neuron responds to words and phrases that function as a continuation of a noun compound or modifier phrase, especially common standalone content words and suffix-like fragments inside product names, software names, titles, and instructions (e.g., \u201cset,\u201d \u201cpack,\u201d \u201cdeluxe,\u201d \u201chealth,\u201d \u201cstick,\u201d \u201cmeasure,\u201d \u201cuniversal,\u201d \u201call\u201d).",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.8,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:16:10106",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 0.8294921875,
+    "explanation": "This neuron responds to words or morphemes that complete proper nouns and demonyms, especially place names and associated adjectives/nationalities ending in forms like \u201c-ia,\u201d \u201c-berg,\u201d \u201c-shire,\u201d \u201c-oum,\u201d or similar name-final fragments.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.6,
+     "distant": 0.4
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:30:17121",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.164453125,
+    "explanation": "This neuron responds to words or tokens that appear in identity-style lists or classification prompts about named entities, especially proper nouns or labels in contexts like \u201cis this you?\u201d, \u201cX is a Y,\u201d acronyms, titles, and category-defining terms.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:29:13269",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.690625,
+    "explanation": "This neuron responds to words that complete a grammatical prediction in explanatory, often causal or contrastive prose\u2014especially high-frequency auxiliary/functional continuations like \u201cwill,\u201d \u201cwould,\u201d \u201cis,\u201d \u201chave,\u201d \u201cnot,\u201d or similar clause-completing tokens after a subject or introductory phrase.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:21:6848",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.9546875,
+    "explanation": "This neuron responds to numerals embedded in text, especially when they complete large approximate counts or quantities in formal/news-style prose, such as \u201c3,000,\u201d \u201c20 million,\u201d or \u201c4,000.\u201d",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:26:4864",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.024609375,
+    "explanation": "This neuron responds to text about the literal concept of GPS/navigation and fleet-tracking telematics, especially in logistics or vehicle-monitoring contexts.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.7,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:16:6038",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.45859375,
+    "explanation": "This neuron responds to words that complete the phrase \u201cbe [adjective/role/verb]\u201d in natural, human-centered explanatory or conversational text, especially common continuations like person-role or action verbs (e.g., singer, model, homes, hear, day, lady, listen, up, states, focused, yourself, rather, guy, he, citizens, received, little, tell, designed).",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:16:8181",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.1103515625,
+    "explanation": "This neuron responds to coordinating conjunctions like \u201cand\u201d when they join parallel list items or paired phrases, especially in enumerations and appositive constructions.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:31:12389",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 5.046875,
+    "explanation": "This neuron responds to token sequences containing specific proper-name wordpieces and list-like factual contexts, especially when a recognizable name, title, year, or organization fragment appears as part of encyclopedic/article-style text.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:7048",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 3.7734375,
+    "explanation": "This neuron responds to proper nouns and other specific content words that follow or complete named entities, especially in encyclopedic, list-like prose and appositive constructions (e.g., \u201cDisneyland in California,\u201d \u201cradio networks,\u201d \u201cHenley,\u201d \u201calready\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:30:12550",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 3.1046875,
+    "explanation": "This neuron fires on text containing proper nouns and compound word pieces, especially the beginnings of names of places, people, organizations, and multiword terms split across subword tokens.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:8798",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.130078125,
+    "explanation": "This neuron responds to proper nouns and rare word endings, especially in book/film/article references and names where the target token is part of a title, surname, or inflectional suffix (e.g., \u201c-ies,\u201d \u201c-wood,\u201d \u201c-m,\u201d \u201c-es\u201d).",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:17239",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 2.278125,
+    "explanation": "This neuron responds to the start of a sentence or clause after a subject noun phrase, especially when the next token is a simple continuation like a linking verb, comma, period, or sentence-initial article that introduces a definitional or encyclopedic statement.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:11:15287",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 0.551171875,
+    "explanation": "This neuron responds to proper names and other text spans containing the morpheme \u201c-ham\u201d/\u201c-ur\u201d/similar name endings in encyclopedic biographical and place-name contexts, especially when a person or location name is being completed.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.1,
+     "distant": 0.1
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:17:9955",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.53203125,
+    "explanation": "This neuron strongly responds to the start of a new Wikipedia-style article or definition, especially when an introductory sentence begins with a headword followed by a parenthetical alias or gloss like \u201cX (\u2026 ) is/was \u2026\u201d.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 1.0,
+     "distant": 0.2
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:24:11874",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 2.67578125,
+    "explanation": "This neuron responds to text about maps, mapping, and geographic/location data or location-based services, especially when the word \u201cmap/mapping\u201d is used in a product, analysis, or website context.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.9,
+     "near_miss": 0.4,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:29:9748",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 1.83046875,
+    "explanation": "This neuron responds to punctuation and markup tokens that act as separators or inline formatting markers in text, especially periods, brackets, exclamation points, and similar symbols in structured snippets like tables, quotes, and bibliographic entries.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   },
+   {
+    "key": "matched:31:12384",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 5.403125,
+    "explanation": "This neuron responds to alphanumeric, list-like text where a word or number is being completed or selected from nearby context\u2014especially product specifications, rankings, and category labels such as sizes, measurements, dates, or hyphenated terms.",
+    "bin": "answer format",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:31:10556",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 3.690625,
+    "explanation": "This neuron responds to comparative and contrastive phrasing that explicitly sets one thing against another, especially \u201cX compared to/relative to/than/compared with/versus\u201d constructions.",
+    "bin": "other",
+    "fire_rates": {
+     "positive": 0.1,
+     "near_miss": 0.2,
+     "distant": 0.0
+    },
+    "outcome": "lose"
+   },
+   {
+    "key": "matched:31:5182",
+    "set": "matched",
+    "pole": -1,
+    "fire_scale": 1.505078125,
+    "explanation": "This neuron responds to tokens that complete or strongly cue a specific named entity, technical term, or phrase from surrounding context\u2014often places, organizations, titles, calendar/number strings, or fixed collocations like \u201cArticle 50,\u201d \u201cAssembly meetings,\u201d \u201cCambridgeshire,\u201d and similar context-dependent continuations.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.0,
+     "near_miss": 0.0,
+     "distant": 0.0
+    },
+    "outcome": "tie"
+   },
+   {
+    "key": "matched:25:2985",
+    "set": "matched",
+    "pole": 1,
+    "fire_scale": 8.13125,
+    "explanation": "This neuron fires on text that names an organization, competition, class, or product using a distinctive proper noun or title-like phrase, especially in local news or business copy where the key trigger is the brand/agency-style name itself (e.g., \u201cIHSA,\u201d \u201cERP,\u201d \u201cActivities Association,\u201d \u201cwholesale\u201d), not merely generic surrounding words.",
+    "bin": "entity / copy",
+    "fire_rates": {
+     "positive": 0.4,
+     "near_miss": 0.1,
+     "distant": 0.0
+    },
+    "outcome": "win"
+   }
+  ],
+  "source_minus_matched": {
+   "diff": -0.25,
+   "ci": [
+    -0.390625,
+    -0.109375
+   ]
+  }
+ },
+ "stage4_post_hoc": {
+  "source": {
+   "n": 64,
+   "win_rate_at_bar": {
+    "0.05": 0.359375,
+    "0.1": 0.25,
+    "0.2": 0.09375,
+    "0.3": 0.03125,
+    "0.5": 0.03125
+   },
+   "best_positive_over_fire_scale_median": 0.06469554736843638,
+   "auroc_positive_vs_near_miss_mean": 0.5392187500000001,
+   "auroc_positive_vs_near_miss_above_half": 0.640625,
+   "auroc_positive_vs_distant_mean": 0.581484375,
+   "silent_on_positives_and_near_misses": 56,
+   "top_contexts_from_task_documents": 0.453125
+  },
+  "random": {
+   "n": 64,
+   "win_rate_at_bar": {
+    "0.05": 0.546875,
+    "0.1": 0.625,
+    "0.2": 0.546875,
+    "0.3": 0.53125,
+    "0.5": 0.453125
+   },
+   "best_positive_over_fire_scale_median": 0.5106260002951843,
+   "auroc_positive_vs_near_miss_mean": 0.62015625,
+   "auroc_positive_vs_near_miss_above_half": 0.828125,
+   "auroc_positive_vs_distant_mean": 0.7946093750000001,
+   "silent_on_positives_and_near_misses": 9,
+   "top_contexts_from_task_documents": 0.27109375
+  },
+  "matched": {
+   "n": 64,
+   "win_rate_at_bar": {
+    "0.05": 0.578125,
+    "0.1": 0.5625,
+    "0.2": 0.34375,
+    "0.3": 0.359375,
+    "0.5": 0.296875
+   },
+   "best_positive_over_fire_scale_median": 0.27436047127369423,
+   "auroc_positive_vs_near_miss_mean": 0.5834374999999999,
+   "auroc_positive_vs_near_miss_above_half": 0.65625,
+   "auroc_positive_vs_distant_mean": 0.69875,
+   "silent_on_positives_and_near_misses": 19,
+   "top_contexts_from_task_documents": 0.25
+  },
+  "auroc_source_minus_random": {
+   "diff": -0.08093749999999988,
+   "ci": [
+    -0.12929687499999998,
+    -0.03367187500000002
+   ]
+  },
+  "auroc_source_minus_matched": {
+   "diff": -0.04421874999999986,
+   "ci": [
+    -0.09750390625000004,
+    0.009302734374999896
+   ]
+  }
+ },
+ "verdict": "NOT-LEGIBLE-AT-THE-BAR"
+}

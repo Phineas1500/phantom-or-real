@@ -8,9 +8,9 @@ behavioral/probing pipeline on depth-controlled ontology-reasoning tasks
 (InAbHyD; see `docs/BEHAVIORAL_DATA_PLAN.md`), grew into a pre-registered
 causal program on those tasks (34 verdicts, closed 2026-08-19), and then
 took the repair loop to natural text: WikiHop, HotpotQA, SQuAD,
-knowledge-conflict frames, and long table documents (52 registered
-directional predictions: 34 confirmed, 16 not, 1 intermediate, 1 not
-read; ≈ $211 / 181 H100 jobs plus 8 Scholar jobs).
+knowledge-conflict frames, and long table documents (53 registered
+directional predictions: 35 confirmed, 16 not, 1 intermediate, 1 not
+read; ≈ $211 / 181 H100 jobs plus 10 Scholar jobs).
 
 **Status (2026-12-03): all experiments are closed (last: item NXQ, the
 Qwen port of Part 4, and its neuron control NXQ-n). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
@@ -101,6 +101,12 @@ position in Qwen, by subspace in Gemma.
   follow-the-documents instruction gains +5–8 and CAD +10–11. Answer-token
   probes are a swap artifact (0.87 on real text); P(True) at chance.
   (WD, WE, WK, WI, WZ, WC)
+- **Agreement between aim signals does not aim** (offline analysis AA,
+  2026-12-03, no new runs): writing only where the loop's pick and
+  Qwen's own answer name the same candidate nets −0.015 [−0.044, +0.008]
+  on the frame. When both are wrong they name the same wrong candidate
+  on 66% of rows (chance 8%), so a vote adds confidence, not accuracy.
+  (`docs/wikihop_aa_summary.md`)
 
 ### Part 3 — long table documents (WM/WN/WW/WW′)
 
@@ -111,7 +117,7 @@ position in Qwen, by subspace in Gemma.
   fixable failures (BM25 23%), but steering at their picks leaves answers
   unchanged, and the model's own pick names gold 15/90.
 
-### Part 4 — who writes the lever and how it is read (NX, 2026-10-15; rider NX-r, 2026-12-02; Qwen port NXQ and rider NXQ-n, 2026-12-03)
+### Part 4 — who writes the lever and how it is read (NX, 2026-10-15; rider NX-r, 2026-12-02; Qwen port NXQ and riders NXQ-n, NXQ-l, 2026-12-03)
 
 - The hint delta at the address is written by **8 attention heads**
   (L23–29, same set in both shards); writing only their contribution
@@ -136,8 +142,15 @@ position in Qwen, by subspace in Gemma.
   at the same norm +0.01, and at a wrong candidate it yields gold on 3%
   (52nd confirmed). 16 neurons already repair +0.486, and the part of
   the write orthogonal to the frozen direction still repairs +0.243, so
-  the neurons carry more than that one direction. Their legibility has
-  not been tested.
+  the neurons carry more than that one direction.
+- **Qwen's lever neurons are not legible (NXQ-l)**: the same explanation
+  test on those 64 neurons. An explanation's positives out-fire its near
+  misses on **6 of 64** (0.09), against 35 of 64 random neurons (0.55;
+  difference −0.45 [−0.59, −0.31], 53rd confirmed) and 22 of 64 neurons
+  matched for layer and sign (0.34; −0.25 [−0.39, −0.11]). On 56 of the
+  64 no test text fires the neuron at all. So the neurons whose write
+  repairs are the ones a one-sentence explanation fails on, as on Gemma
+  (3/32 vs 20/32), where the aligned neurons were also causally inert.
 
 ## Where to look
 
@@ -150,7 +163,7 @@ position in Qwen, by subspace in Gemma.
 | InAbHyD per-item verdicts | `docs/*_summary.md` (C, D, E, F-series, H, G-series, J-series); sandbox loop: `docs/selfaddress_*_summary.md`, `docs/loop_screen_summary.md` |
 | Natural-text verdicts | `docs/wikihop_*_summary.md`, `docs/wikihop_levers_summary.md` |
 | Table-chain verdicts | `docs/wm_summary.md`, `docs/wn_summary.md`, `docs/ww_summary.md`, `docs/wwp_summary.md` |
-| Neuron decomposition, read routes, Qwen port | `docs/nx_summary.md`, `docs/nx_gates.json`, `docs/nxq_gates.json`, `docs/nxq_neuron_gates.json`, `docs/nx_explanations.json` |
+| Neuron decomposition, read routes, Qwen port | `docs/nx_summary.md`, `docs/nx_gates.json`, `docs/nxq_gates.json`, `docs/nxq_neuron_gates.json`, `docs/nx_explanations.json`, `docs/nxq_legibility_gates.json`, `docs/nxq_explanations.json` |
 | Claims × evidence × caveats | `docs/next_paper_claims_table.md` |
 | Paper outline / contribution ledger | `docs/paper_outline_final.md`, `docs/contribution_ledger_2026-07-05.md` |
 | Statistical hardening (BCa/LOO/MDE) | `docs/stat_hardening_2026-07.md` |
@@ -207,6 +220,5 @@ python -m src.generate_examples --counts full
    direction at the five readable layers and every token, with matched
    controls, on the item-D harness. See `docs/litsweep_2026-12-02.md`
    (entry 2606.00926) and `docs/probe_after_meandiff_erasure_27b_property.json`.
-3. In flight: the legibility test on Qwen's lever neurons (rider NXQ-l).
-   Optional: the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
+3. Optional: the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
    `docs/qwen38_gauge_summary.md`).
