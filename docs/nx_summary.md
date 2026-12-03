@@ -1,4 +1,4 @@
-# Item NX (+ riders NX-h, NX-r; Qwen port NXQ) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02; NXQ 2026-12-03)
+# Item NX (+ riders NX-h, NX-r; Qwen port NXQ, rider NXQ-n) — is the WikiHop lever a few legible neurons? (2026-10-15; NX-r 2026-12-02; NXQ, NXQ-n 2026-12-03)
 
 Prompted by Cammarata, "Neural Networks Are Already Clean" (Goodfire,
 2026-10-15): most MLP neurons have one job, so a mechanism should be
@@ -22,6 +22,7 @@ Gemma-3-27B; the 59 WX rows, cross-fit; 8 H100 jobs, ≈ $3.2.
 | 49th (NXQ, Qwen) | the top 8 heads' write repairs ≥ +0.18 and beats 8 random heads | **CONFIRMED** — +0.500 [+0.368, +0.632]; random +0.04 / +0.08 |
 | 50th (NXQ, Qwen) | with the candidate's keys held, less than half of the repair remains | **CONFIRMED** — +0.073 vs U +0.368 |
 | 51st (NXQ, Qwen) | with the candidate's values held, less than half remains | **CONFIRMED** — +0.104; joint verdict CONJUNCTIVE |
+| 52nd (NXQ-n, Qwen) | the top 64 neurons' write beats 64 norm-matched random neurons and is address-specific | **CONFIRMED** — +0.587; vs random +0.580 [+0.467, +0.689]; specificity +0.573 [+0.463, +0.682] |
 
 ## Where u comes from (stage 1, exact decomposition; reconstruction 0.985 / 1.010)
 The hinted run's change at the gold mentions, projected on u, is written
@@ -90,7 +91,7 @@ the decay and write-strength gates; the values side is the v channels.
 | HEAD_8 | **+0.500 [+0.368, +0.632]** | +0.479 [+0.360, +0.597] |
 | RANDOM_HEAD_8 (2 draws) | +0.038 / +0.076 | +0.034 / +0.017 |
 | HEAD_32 | +0.444 [+0.330, +0.556] | — |
-| NEURON_64 | **+0.507 [+0.389, +0.628]** (no control yet) | +0.013 [0.000, +0.038] |
+| NEURON_64 | **+0.507 [+0.389, +0.628]** (controlled below) | +0.013 [0.000, +0.038] |
 | KEYS_FROZEN | **+0.073 [+0.021, +0.135]** (19.8% retained) | +0.006 (1.8%) |
 | VALUES_FROZEN | **+0.104 [+0.035, +0.184]** (28.3% retained) | +0.036 (10.4%) |
 | BOTH_FROZEN (prefill TV 0.000 on every row) | −0.003 | +0.004 |
@@ -103,7 +104,36 @@ L23 h1, L19 h22 in both shards (7 of 8 shared); the top 8 carry 57% of
 the projection, the top 32 carry 97%. The head-level findings and the
 two-route reading replicate. The neuron result does not: Qwen's 64 most
 aligned neurons repair as well as its heads. That arm had no
-random-neuron control and no non-gold addresses, so it is provisional.
+random-neuron control and no non-gold addresses; rider NXQ-n ran them.
+
+## Is Qwen's neuron write specific? (rider NXQ-n, 2026-12-03; same 36 rows, k = 8)
+Each neuron's donor-mean contribution is written at its own layer, with
+one scale so the summed projection on u equals the U write's. The random
+arm is 64 neurons drawn uniformly from layers 0–31, scaled to the same
+summed norm (1.8 × the U write).
+
+| arm | cos with u | gold rate | dP vs baseline 0.014 |
+|---|---|---|---|
+| U (the write) | 1 | 0.382 | +0.368 [+0.257, +0.486] |
+| **NEURON_64, gold address** | 0.54 | **0.601** | **+0.587 [+0.472, +0.698]** |
+| NEURON_64, 3 non-gold addresses | 0.54 | 0.028 | — |
+| RANDOM_64 (2 draws) | ≈ 0 | 0.000 / 0.042 | −0.014 / +0.028 |
+| NEURON_16 / 256 / 1024 | 0.46 / 0.63 / 0.66 | 0.50 / 0.52 / 0.55 | +0.486 / +0.503 / +0.531 |
+| NEURON_64 summed, at L31 | 0.54 | 0.424 | +0.410 [+0.302, +0.521] |
+| NEURON_64, part along u | 1 | 0.410 | +0.396 [+0.281, +0.507] |
+| NEURON_64, remainder (projection on u = 0) | 0 | 0.257 | **+0.243 [+0.142, +0.347]** |
+
+52nd CONFIRMED: NEURON_64 − RANDOM_64 +0.580 [+0.467, +0.689];
+specificity +0.573 [+0.463, +0.682]. Descriptive: the ladder is flat
+from 16 neurons up; NEURON_64 − U +0.219 [+0.080, +0.358]; the part
+along u repairs as U does (+0.028 [−0.052, +0.111]); the remainder,
+orthogonal to u and 1.5 × its size, repairs +0.236 [+0.139, +0.340]
+more than the larger random write. The neurons carry more than the one
+direction. u is defined at L31 and 40–44 of the 64 neurons write below
+it, so the remainder may hold the same signal in those layers' own
+coordinates. The selection is stable: 15 of the top 16 and 52 of the
+top 64 are shared between the two donor shards (L25 n7341, L28 n13881
+first in both). Their legibility (the stage-4 test) has not been run.
 
 ## Legibility (stage 4, the essay's test)
 Top-20 contexts over 2,800 texts (WF documents + 2,000 fineweb docs);
@@ -128,11 +158,12 @@ eight heads write the direction, attention reads it through the
 candidate's keys and values together (NX-r), and the MLPs push against
 it on net. Both head-level findings replicate on Qwen3.5-27B (NXQ),
 where the MLPs write along the direction and the aligned neurons'
-write repairs too, pending a control. The essay's legibility claim reproduces on random
+write repairs too, specifically (NXQ-n): the head-level account is
+cross-model, the neuron-level account is not. The essay's legibility claim reproduces on random
 neurons (0.63 here vs its ≈ 0.90, with a stricter protocol: separate
 explainer and tester calls), but the neurons that align with the lever
 are the illegible ones — a selection effect worth stating against
-neuron-first auditing of a known mechanism. Caveats: one model, one
-task, 59 rows; the heads were selected on donors and tested on held-out
+neuron-first auditing of a known mechanism. Caveats: one task, 59 rows
+on Gemma and 36 on Qwen, legibility on Gemma only; the heads were selected on donors and tested on held-out
 rows (cross-fit), but the rider was registered after stage-1 data showed
 the concentration; stage 4 uses an LLM judge with 10 texts per kind.

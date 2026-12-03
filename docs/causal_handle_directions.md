@@ -6181,3 +6181,44 @@ UTC: Scholar jobs A 498345 / B 498346 (scripts/nx_scholar.sbatch,
 source stage, ten arms). Context built from the committed files
 (nxqn_ctx.tar.zst sha256 1a065f8c…e80454e; nx_job.py byte-identical to
 5e72aa9). Rows land in results/loop_screen/nx/{qna,qnb}.]
+
+**NXQ-n LANDED 2026-12-03 14:20 UTC (Scholar 2 × A40, $0: A 498345 67
+min on scholar-j003, B 498346 60 min on scholar-j002).** Delivery 3,736
+/ 3,736. u and N as NXQ. Baseline 0.014. **U 0.382: +0.368 [+0.257,
++0.486]** (reproduced). **NEURON_64 at the gold address 0.601: +0.587
+[+0.472, +0.698]** (reproduced; NXQ's draw +0.507). RANDOM_64 −0.014
+[−0.028, −0.003] / +0.028 [0.000, +0.063]; **NEURON_64 − RANDOM_64
+(pooled) +0.580 [+0.467, +0.689]**. At the non-gold addresses NEURON_64
+yields gold on 0.028; **specificity +0.573 [+0.463, +0.682]** → **52nd
+CONFIRMED: NEURON-WRITE-IS-SPECIFIC on Qwen.**
+**Descriptive.** Ladder: NEURON_16 +0.486 [+0.372, +0.601], NEURON_256
++0.503 [+0.399, +0.611], NEURON_1024 +0.531 [+0.427, +0.628] — flat
+from 16 neurons up (16 − 64 −0.101 [−0.188, −0.017]; 1024 − 64 −0.056
+[−0.146, +0.028]); the top 16 sit in 7 layers and carry 12% of the net
+projection. NEURON_64 − U +0.219 [+0.080, +0.358]. NEURON_64_L31 (the
+summed vector at L31) +0.410 [+0.302, +0.521]: as U (+0.042 [−0.045,
++0.135]) and below the per-layer write (+0.177 [+0.066, +0.285]); on
+Gemma the summed write was inert (+0.004). **The split:**
+NEURON_64_ALONG_U (the U write's size, spread over the neurons' 15–16
+layers) +0.396 [+0.281, +0.507], as U (+0.028 [−0.052, +0.111]);
+**NEURON_64_OFF_U (projection on u exactly 0, norm 1.5 × the U write)
++0.243 [+0.142, +0.347]**, above the random-neuron write of larger norm
+(1.8 ×) by +0.236 [+0.139, +0.340]; ALONG − OFF +0.153 [+0.024,
++0.285]; NEURON_64 − ALONG +0.191 [+0.066, +0.319]. Selection is stable
+across the two donor shards: 15 of the top 16 and 52 of the top 64 are
+shared, led by L25 n7341 and L28 n13881 in both; 24 / 20 of the 64 are
+in L31.
+**NXQ-n verdict: on Qwen the neuron write is the neurons' own.** It
+passes the two controls the 43rd failed on Gemma (+0.013 there), so the
+head-level account is cross-model and the neuron-level account is
+model-specific. The split says the neurons carry more than u: the part
+along u repairs as u does, and the part orthogonal to u repairs too.
+Caveat on the split: u is the direction at L31, and 40–44 of the 64
+neurons write below L31, where the remainder may hold the same signal
+in that layer's own coordinates; the split shows that the repair is not
+confined to the L31 direction, not that a second mechanism exists. Not
+tested: whether these neurons are legible (the 45th's test on Qwen).
+Reader docs/nxq_neuron_gates.json (neuron_contrasts added to the reader
+after landing, descriptive only). Tally: **52 predictions, 34
+confirmed, 16 not, 1 intermediate, 1 not read**; program ≈ $211 / 181
+H100 jobs + 8 Scholar jobs.

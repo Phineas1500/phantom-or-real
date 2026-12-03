@@ -10,7 +10,9 @@ descriptives from the job summaries. Rider NX-r (--route): per row,
 (the keys are needed), 48th = VALUES_FROZEN's CI > 0 (routing suffices);
 the two CIs name the route; void if U does not reproduce. Item NXQ
 (Qwen3.5-27B) reads the same records through --rider and --route: 49th =
-few_heads_suffice, 50th = keys_needed, 51st = values_needed."""
+few_heads_suffice, 50th = keys_needed, 51st = values_needed. Rider NXQ-n:
+52nd = neuron_write_specific (NEURON_64 - RANDOM_64 CI > 0 AND address
+specificity CI > 0); neuron_contrasts are descriptive."""
 from __future__ import annotations
 import argparse, json, sys
 from collections import defaultdict
@@ -177,6 +179,13 @@ def main() -> int:
                          "u_nomassive_minus_u": paired(gold["U_NOMASSIVE"], gold["U"]) if "U_NOMASSIVE" in gold and "U" in gold else None,
                          "prediction_43": {"pass": p43, "bar_dP": 0.18},
                          "neuron_write_specific": bool(vs_rand and vs_rand["ci"][0] > 0 and n64 and n64.get("specificity_ci", [0])[0] > 0)}
+        if "NEURON_64_ALONG_U" in gold:
+            g = dict(gold, RANDOM_64=rand)
+            summed = next(a for a in gold if a.startswith("NEURON_64_L"))
+            out["stage2"]["neuron_contrasts"] = {f"{a}_minus_{b}": paired(g[a], g[b]) for a, b in (
+                ("NEURON_64", "U"), ("NEURON_64", "NEURON_64_ALONG_U"), ("NEURON_64_ALONG_U", "U"),
+                ("NEURON_64_ALONG_U", "NEURON_64_OFF_U"), ("NEURON_64_OFF_U", "RANDOM_64"), ("NEURON_64", summed),
+                (summed, "U"), ("NEURON_16", "NEURON_64"), ("NEURON_1024", "NEURON_64")) if a in g and b in g}
         verdict.append("FEW-NEURONS-SUFFICE" if p43 else "DISTRIBUTED-SOURCE")
         if not audit["valid"]:
             verdict[-1] += " (EXECUTION-INVALID)"

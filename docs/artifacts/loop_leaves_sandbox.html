@@ -103,7 +103,7 @@
 </div>
 
 <div class="col">
-  <h2>What happened, in nineteen findings</h2>
+  <h2>What happened, in twenty findings</h2>
 
   <div class="finding">
     <div class="num">1 / 528<small>gold repairs</small></div>
@@ -179,7 +179,11 @@
   </div>
   <div class="finding">
     <div class="num">+0.50<small>from eight heads, on the second model</small></div>
-    <p><strong>The second model repeats the head story and the two-route story, and disagrees about neurons.</strong> The last two findings were measured on Gemma only. Qwen3.5-27B is built differently: only every fourth layer uses ordinary attention, and the other three store and retrieve through a running memory. We ran both tests there, with three predictions registered in advance, and all three were confirmed. Eight heads carry more than half of the nudge, all of them in the ordinary-attention layers at or just below where it is written, and seven of the eight are the same in both halves of the data. Written on their own they repair 50 percent of samples, more than the full nudge at 37, while eight random heads repair 6. Holding how much attention the candidate attracts leaves 7 percent, and holding what is copied leaves 10, so the nudge needs both here too, a little less sharply than in Gemma. The difference is in the neurons. In Gemma they push against the nudge and the best-aligned 64 repair nothing. In Qwen they push with it, and the best-aligned 64 repair 51 percent. That last number came without its control, random neurons and wrong candidates, so it is provisional. The parts that survive the change of model are the heads and the two routes.</p>
+    <p><strong>The second model repeats the head story and the two-route story, and disagrees about neurons.</strong> The last two findings were measured on Gemma only. Qwen3.5-27B is built differently: only every fourth layer uses ordinary attention, and the other three store and retrieve through a running memory. We ran both tests there, with three predictions registered in advance, and all three were confirmed. Eight heads carry more than half of the nudge, all of them in the ordinary-attention layers at or just below where it is written, and seven of the eight are the same in both halves of the data. Written on their own they repair 50 percent of samples, more than the full nudge at 37, while eight random heads repair 6. Holding how much attention the candidate attracts leaves 7 percent, and holding what is copied leaves 10, so the nudge needs both here too, a little less sharply than in Gemma. The difference is in the neurons. In Gemma they push against the nudge and the best-aligned 64 repair nothing. In Qwen they push with it, and the best-aligned 64 repair 51 percent. That number came without its controls, random neurons and wrong candidates, which the next finding supplies. The parts that survive the change of model are the heads and the two routes.</p>
+  </div>
+  <div class="finding">
+    <div class="num">+0.59<small>from 64 neurons, on the second model</small></div>
+    <p><strong>On the second model the neurons pass the test they failed on the first.</strong> The 51 percent above needed two checks before it could mean anything, because a large enough write might repair wherever it comes from. We registered a prediction and ran both. Sixty-four random neurons, with a write scaled to the same size, repair 1 percent. The best-aligned 64, aimed at a wrong candidate, produce the right answer 3 percent of the time. At the right candidate they repair 59 percent on this run. So in Qwen the repair belongs to those particular neurons and to the right address. Two more observations came with it, neither registered. Sixteen neurons are already enough, at 49 percent. And when the neurons' write is split into the part that points along the nudge and everything else, the first part repairs about as much as the nudge does, 40 percent, while the rest still repairs 24. These neurons carry the nudge and something more. One caution on that split: the nudge's direction is defined at one layer, and most of these neurons sit below it, where the same signal may simply be written differently. We have not yet asked whether Qwen's neurons can be described in words, the test Gemma's failed.</p>
   </div>
 </div>
 
@@ -259,10 +263,10 @@
 
   <h2>Where it stands</h2>
   <div class="status">
-    <div><div class="big">51</div><div class="eyebrow">predictions registered before data</div></div>
-    <div><div class="big">33</div><div class="eyebrow">confirmed</div></div>
+    <div><div class="big">52</div><div class="eyebrow">predictions registered before data</div></div>
+    <div><div class="big">34</div><div class="eyebrow">confirmed</div></div>
     <div><div class="big">16</div><div class="eyebrow">refuted (selection, deployment, detection, length, aim, the neuron account, and attention alone)</div></div>
-    <div><div class="big">$211</div><div class="eyebrow">181 H100 jobs, plus 6 on university GPUs</div></div>
+    <div><div class="big">$211</div><div class="eyebrow">181 H100 jobs, plus 8 on university GPUs</div></div>
   </div>
   <p style="margin-top:22px">Every step was registered before launch, every intervention audited for delivery on independent channels, and every artifact is committed. Five settings on Gemma, two disjoint draws each on real and renamed text, the blind reading on both, a second model on the same questions and on a fresh frame, a depth ladder on both models, an attention read of the write, a content control against random and sign-reversed vectors, and two more reading tasks.</p>
 
@@ -305,7 +309,8 @@
     <tr><td class="n">WW′</td><td>the model picks the row among its heads' candidates, steering aims at the pick</td><td>picks the right row 15 times in 90, fewer than its heads; +5 on failures, −3 blind; the table chain closes <span class="pill">write</span></td></tr>
     <tr><td class="n">NX · NX-h</td><td>which units write and read the nudge: neurons, heads, and the essay's readability test</td><td>eight heads write it (+0.48 alone); top neurons inert; read by attention directly; aligned neurons unreadable (3 / 32 vs random 20 / 32) <span class="pill">write</span></td></tr>
     <tr><td class="n">NX-r</td><td>how the nudge is read: the candidate's keys (attention attracted) and values (content copied) held at un-nudged values, separately and together</td><td>keys held +0.01, values held +0.04, against +0.35 for the nudge; both held is exactly the un-nudged model; the nudge needs both <span class="pill">write</span></td></tr>
-    <tr><td class="n">NXQ</td><td>the writer heads and the two read routes on a second model, Qwen3.5-27B, whose layers are mostly not ordinary attention</td><td>eight heads +0.50 (nudge +0.37, random heads +0.06); keys held +0.07, values held +0.10; all three predictions confirmed; Qwen's top 64 neurons +0.51, control pending <span class="pill">write</span></td></tr>
+    <tr><td class="n">NXQ</td><td>the writer heads and the two read routes on a second model, Qwen3.5-27B, whose layers are mostly not ordinary attention</td><td>eight heads +0.50 (nudge +0.37, random heads +0.06); keys held +0.07, values held +0.10; all three predictions confirmed; Qwen's top 64 neurons +0.51, controlled in NXQ-n <span class="pill">write</span></td></tr>
+    <tr><td class="n">NXQ-n</td><td>the controls for Qwen's neuron write: random neurons of the same size, wrong candidates, fewer and more neurons, and the write split along and across the nudge</td><td>top 64 neurons +0.59, random neurons +0.01, wrong candidates +0.01; prediction confirmed; 16 neurons +0.49; the part across the nudge still +0.24 <span class="pill">write</span></td></tr>
   </table>
   </div>
 </div>
