@@ -6290,3 +6290,9 @@ rates and CI (−0.53 [−0.72, −0.34]). Tiny real Qwen3.5 (random weights,
 from the context, 20 contexts per neuron, and the reader reads the
 three sets. The judge was called on two tiny-model neurons to check the
 key and the model name; no real-model activation has been looked at.]
+[NXQ-l mine launched after registration commit 221d42f, 2026-12-03
+16:22 UTC: Scholar job 498396 (scripts/nx_scholar.sbatch with
+NX_ENTRY=nx_leg_job.py, NX4_MODE=mine, 1 h limit). Context built from
+the committed files (nxql_mine_ctx.tar.zst sha256 06960cff…1b6d4a3e;
+nx_leg_job.py and the neuron list byte-identical to 221d42f). Output
+results/loop_screen/nx/qmine.]
