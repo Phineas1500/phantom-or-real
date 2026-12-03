@@ -6388,3 +6388,12 @@ fc05daec, which every Qwen item so far used. refs/main was pointed back
 at fc05daec and offline resolution of the weights verified. No
 activation was produced or looked at. Resubmitted unchanged from the
 same context as job 498421, 2026-12-03 18:10 UTC.]
+[NXQ-l mine, job 498421: COMPLETED in 14 min 41 s on scholar-j002 —
+2,800 texts, 192 neurons, 20 contexts each; the neuron list in the
+output matches docs/nxq_legibility_neurons.json entry for entry.
+Explain / test / bin calls (gpt-5.4-mini, three separate calls per
+neuron) returned 192 explanations with 10 texts of each kind and no
+failed call; docs/nxq_explanations.json committed as 9735aa3 before
+scoring (tests file sha256 b9dc83b4…311deeec; score context tar sha256
+36f4ce2c…99d6dd93). Score job launched on Scholar as job 498441,
+2026-12-03 19:31 UTC (started at once). No test-text activation has been looked at.]
