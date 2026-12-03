@@ -6176,3 +6176,8 @@ fake model is unchanged (identical records and prior summary values);
 on tiny real Qwen3.5 all ten arms deliver (0 invalid), ALONG_U's summed
 projection equals 2 × N and OFF_U's is 0, and the reader reads the arm
 set.]
+[NXQ-n launched after registration commit 5e72aa9, 2026-12-03 12:08
+UTC: Scholar jobs A 498345 / B 498346 (scripts/nx_scholar.sbatch,
+source stage, ten arms). Context built from the committed files
+(nxqn_ctx.tar.zst sha256 1a065f8c…e80454e; nx_job.py byte-identical to
+5e72aa9). Rows land in results/loop_screen/nx/{qna,qnb}.]
