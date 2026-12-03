@@ -6426,7 +6426,7 @@ structure reads as illegibility. Tally: 53 predictions, 35 confirmed,
 16 not, 1 intermediate, 1 not read; 10 Scholar jobs completed (plus the
 one failed at load). Summary docs/nx_summary.md.
 
-### Item DL — complete linear erasure of correctness on the item-D harness (registered 2026-12-03 21:20 UTC, before any generation)
+### Item DL — complete linear erasure of correctness on the item-D harness (registered 2026-12-03 21:16 UTC, commit fe0a04f, before any generation)
 
 **Why.** Item D erased the probe's direction and the eight INLP
 directions behind it; a refit probe still reads 0.71–0.87 (flat through
@@ -6547,3 +6547,10 @@ tested. Greedy decoding on 128 rows of one task and one model.
 Changes from the proposal of 2026-12-03 ("clamp the class-mean
 direction, 16 rows, k = 8"): the direction (fact 1), the row design,
 and BOS.
+[DL launched 2026-12-03 21:17 UTC on Scholar, ten shards, jobs
+498522–498531 (shard i = job 498522 + i), code from
+results/stage2/erasure/dl_ctx (git archive of fe0a04f), eraser sha256
+01acc1b8…1ef11bf4. The registration header's time was written as 21:20
+before the commit and is corrected to the commit time, 21:16. One 2-GPU
+job runs at a time, so the shards run in sequence, about 2 h each plus
+queue waits.]
