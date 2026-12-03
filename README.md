@@ -48,10 +48,14 @@ survive is blind deployment, because knowing which answers are wrong
   Scope, corrected 2026-12-03: correctness stays decodable behind the
   stack (refit AUC 0.71–0.87, flat through 16 rounds), so this is
   non-necessity of the erased directions, not of all readable
-  information. The direction that does carry it is the class-mean
-  difference (removing it alone leaves a refit probe at chance,
-  0.49–0.52; cosine ≤ 0.02 with the probe's direction), and erasing
-  that one behaviourally is unrun; see "What's next".
+  information. The pooled class-mean difference (cosine ≤ 0.02 with
+  the probe's direction) is the height axis: removing it brings an
+  all-heights refit to chance (0.49–0.52) and leaves the refit inside
+  heights 3–4, the rows tested, unchanged (0.72–0.86). The class-mean
+  differences inside each height (rank 2) carry the rest: removing
+  them brings the within-height refit to chance (0.45–0.54). Erasing
+  those behaviourally is item DL, registered 2026-12-03; see "What's
+  next".
 - **The lever is elsewhere**: a rank-8 channel at concept-mention tokens
   (L30) repairs held-out failures (+0.245) and passes the full
   specificity ladder — random subspaces null, matched noise destructive.
@@ -215,10 +219,11 @@ python -m src.generate_examples --counts full
 1. **The paper**: fold Parts 2–4 into `paper/gauge_not_lever.tex` and add
    related work published since August (`docs/litsweep_2026-12-02.md`
    lists the must-cites and the action items).
-2. **The complete-erasure test** (open since 2026-12-03, and the one
-   run that bears on the paper's first claim): clamp the class-mean
-   direction at the five readable layers and every token, with matched
-   controls, on the item-D harness. See `docs/litsweep_2026-12-02.md`
-   (entry 2606.00926) and `docs/probe_after_meandiff_erasure_27b_property.json`.
+2. **The complete-erasure test** (item DL, registered 2026-12-03, in
+   flight on Scholar; the one run that bears on the paper's first
+   claim): erase the within-height class-mean directions at the five
+   readable layers, at every token and at the readout site alone, with
+   matched controls, on 128 rows of the item-D harness. See the
+   registry (item DL) and `docs/leace_erasers_27b_property.json`.
 3. Optional: the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
    `docs/qwen38_gauge_summary.md`).

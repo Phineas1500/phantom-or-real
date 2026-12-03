@@ -7,11 +7,20 @@ generation. A necessity claim requires baseline-correct rows to degrade under
 raw erasure beyond orthogonal and matched-Gaussian erasure controls; a clean
 epiphenomenality claim requires no degradation anywhere. See
 docs/causal_handle_directions.md experiment 1.
+
+Item DL adds rank-k erasers read from --eraser-npz (built by
+scripts/stage2_leace_erasers.py): x <- x - (read (x - bias)) write. The
+orthogonal class-mean clamp is read = write = the unit mean difference; LEACE
+is read = S^-1 s / (s' S^-1 s), write = s. A condition erase_<name> applies
+eraser <name> at every listed layer, at every prompt position but BOS and at
+every decode step; erase_<name>_tail applies it at the last prompt position
+and the decode steps only.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -58,7 +67,7 @@ class ErasureCondition:
     vector_kind: str | None
 
 
-def parse_condition_kinds(value: str) -> list[str]:
+def parse_condition_kinds(value: str, oblique_names: tuple[str, ...] = ()) -> list[str]:
     allowed = {
         "baseline",
         "erase_raw",
@@ -66,7 +75,7 @@ def parse_condition_kinds(value: str) -> list[str]:
         "erase_gaussian",
         "erase_readable_stack",
         "erase_random_stack",
-    }
+    } | {f"erase_{name}{suffix}" for name in oblique_names for suffix in ("", "_tail")}
     parsed = [part.strip().lower() for part in value.split(",") if part.strip()]
     if not parsed:
         raise ValueError("expected at least one condition")
@@ -82,7 +91,13 @@ def is_stack_kind(vector_kind: str | None) -> bool:
     )
 
 
-def make_condition_plan(condition_kinds: list[str], random_stack_draws: int = 0) -> list[ErasureCondition]:
+def is_oblique_kind(vector_kind: str | None) -> bool:
+    return vector_kind is not None and vector_kind.startswith("oblique:")
+
+
+def make_condition_plan(
+    condition_kinds: list[str], random_stack_draws: int = 0, oblique_names: tuple[str, ...] = ()
+) -> list[ErasureCondition]:
     plan: list[ErasureCondition] = []
     if "baseline" in condition_kinds:
         plan.append(ErasureCondition("baseline", None))
@@ -100,6 +115,9 @@ def make_condition_plan(condition_kinds: list[str], random_stack_draws: int = 0)
             raise ValueError("erase_random_stack requires --random-stack-draws >= 1")
         for draw in range(1, random_stack_draws + 1):
             plan.append(ErasureCondition(f"erase_random_stack_d{draw}", f"random_stack_d{draw}"))
+    for kind in condition_kinds:
+        if kind.removeprefix("erase_").removesuffix("_tail") in oblique_names:
+            plan.append(ErasureCondition(kind, f"oblique:{kind.removeprefix('erase_')}"))
     if not plan:
         raise ValueError("condition plan is empty")
     if plan[0].label != "baseline":
@@ -176,9 +194,101 @@ def make_subspace_erasure_hook(
     return hook_fn, state
 
 
+def make_oblique_erasure_hook(
+    *,
+    write: np.ndarray,
+    read: np.ndarray,
+    bias: np.ndarray,
+    skip_first_position: bool,
+    tail_only: bool,
+) -> tuple[Any, dict[str, Any]]:
+    """Rank-k edit x <- x - (read (x - bias)) write, read and write k x d. On the
+    prompt forward it covers every position but the first when skip_first_position
+    (BOS is identical in every prompt, so it holds nothing about the row), or the
+    last position alone when tail_only; decode steps are always covered. Telemetry,
+    prompt forward and decode apart: edit and residual norms, and the read
+    coordinates before and after the write (the delivery audit)."""
+    cache: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+    keys = ("positions", "edit_norm_sum", "edit_norm_max", "resid_norm_sum", "read_sq_before", "read_sq_after")
+    state: dict[str, Any] = {
+        "calls": 0,
+        "positions": 0,
+        "oblique": {segment: dict.fromkeys(keys, 0.0) for segment in ("prompt", "decode")},
+    }
+
+    def hook_fn(act: torch.Tensor, hook) -> torch.Tensor:  # noqa: ARG001
+        key = str(act.device)
+        entry = cache.get(key)
+        if entry is None:
+            entry = tuple(
+                torch.as_tensor(value, device=act.device, dtype=torch.float32) for value in (write, read, bias)
+            )
+            cache[key] = entry
+        w, r, b = entry
+        multi = act.shape[-2] > 1
+        if multi and tail_only:
+            target = act[..., -1:, :]
+        elif multi and skip_first_position:
+            target = act[..., 1:, :]
+        else:
+            target = act
+        x = target.float()
+        coef = (x - b) @ r.T
+        edit = coef @ w
+        target -= edit.to(act.dtype)
+        after = (target.float() - b) @ r.T
+        edit_norm = edit.norm(dim=-1)
+        segment = state["oblique"]["prompt" if multi else "decode"]
+        segment["positions"] += int(edit_norm.numel())
+        segment["edit_norm_sum"] += float(edit_norm.sum().item())
+        segment["edit_norm_max"] = max(segment["edit_norm_max"], float(edit_norm.max().item()))
+        segment["resid_norm_sum"] += float(x.norm(dim=-1).sum().item())
+        segment["read_sq_before"] += float((coef ** 2).sum().item())
+        segment["read_sq_after"] += float((after ** 2).sum().item())
+        state["calls"] += 1
+        state["positions"] += int(edit_norm.numel())
+        return act
+
+    return hook_fn, state
+
+
+def oblique_eraser_names(path: Path) -> tuple[str, ...]:
+    with np.load(path) as arrays:
+        return tuple(sorted({key.split("__")[1] for key in arrays.files}))
+
+
+def load_oblique_erasers(path: Path, layers: list[int], names: list[str]) -> dict[int, dict[str, dict[str, np.ndarray]]]:
+    with np.load(path) as arrays:
+        return {
+            layer: {
+                name: {part: arrays[f"L{layer}__{name}__{part}"].astype(np.float64) for part in ("write", "read", "bias")}
+                for name in names
+            }
+            for layer in layers
+        }
+
+
 def summarize_hook_states(states: dict[int, dict[str, Any]]) -> dict[str, Any]:
     summary: dict[str, Any] = {}
     for layer, state in sorted(states.items()):
+        if "oblique" in state:
+            summary[f"L{layer}"] = {
+                "calls": state["calls"],
+                "positions": state["positions"],
+                **{
+                    segment: {
+                        "positions": int(seg["positions"]),
+                        "mean_edit_norm": seg["edit_norm_sum"] / seg["positions"],
+                        "max_edit_norm": seg["edit_norm_max"],
+                        "mean_resid_norm": seg["resid_norm_sum"] / seg["positions"],
+                        "read_rms_before": (seg["read_sq_before"] / seg["positions"]) ** 0.5,
+                        "read_rms_after": (seg["read_sq_after"] / seg["positions"]) ** 0.5,
+                    }
+                    for segment, seg in state["oblique"].items()
+                    if seg["positions"]
+                },
+            }
+            continue
         entry: dict[str, Any] = {
             "calls": state["calls"],
             "positions": state["positions"],
@@ -472,6 +582,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--random-stack-draws", type=int, default=3)
     parser.add_argument("--random-stack-seed", type=int, default=20260704)
     parser.add_argument("--stack-output", type=Path, default=None)
+    parser.add_argument("--eraser-npz", type=Path, default=None, help="Rank-k erasers; enables erase_<name> conditions.")
+    parser.add_argument("--oblique-skip-first-position", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--max-new-tokens", type=int, default=96)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--do-sample", action="store_true")
@@ -498,7 +610,10 @@ def main() -> int:
     if args.samples_per_row > 1 and not args.do_sample:
         raise ValueError("--samples-per-row > 1 requires --do-sample")
     layers = parse_int_list(args.layers)
-    condition_plan = make_condition_plan(parse_condition_kinds(args.conditions), args.random_stack_draws)
+    oblique_names = oblique_eraser_names(args.eraser_npz) if args.eraser_npz else ()
+    condition_plan = make_condition_plan(
+        parse_condition_kinds(args.conditions, oblique_names), args.random_stack_draws, oblique_names
+    )
     dtype = torch_dtype(args.dtype)
     source_file = str(args.jsonl)
     rank1_kinds_needed = any(
@@ -600,6 +715,13 @@ def main() -> int:
         )
         if args.stack_output is not None:
             save_layer_stack_artifact(args.stack_output, stacks_by_layer)
+    oblique_used = sorted(
+        {c.vector_kind.split(":", 1)[1].removesuffix("_tail") for c in condition_plan if is_oblique_kind(c.vector_kind)}
+    )
+    oblique_by_layer = load_oblique_erasers(args.eraser_npz, layers, oblique_used) if oblique_used else {}
+    eraser_sha256 = hashlib.sha256(args.eraser_npz.read_bytes()).hexdigest() if oblique_used else None
+    if oblique_used:
+        print(f"oblique_erasers={oblique_used} npz_sha256={eraser_sha256}", flush=True)
 
     bd_path = ensure_on_path()
     print(f"beyond_deduction_path={bd_path}", flush=True)
@@ -640,6 +762,8 @@ def main() -> int:
                 raise ValueError(
                     f"row {stage1_row['row_index']} prompt exceeds n_ctx={args.n_ctx}: {len(token_ids)}"
                 )
+            if oblique_used and args.oblique_skip_first_position and token_ids[0] != tokenizer.bos_token_id:
+                raise ValueError("--oblique-skip-first-position assumes the prompt starts with BOS")
             print(
                 f"row {row_idx}/{len(selected_rows)} source_row={stage1_row['row_index']} "
                 f"h={stage1_row.get('height')} original_strong={stage1_row.get('is_correct_strong')} "
@@ -659,7 +783,13 @@ def main() -> int:
                     fwd_hooks = []
                     if condition.vector_kind is not None:
                         for layer in layers:
-                            if is_stack_kind(condition.vector_kind):
+                            if is_oblique_kind(condition.vector_kind):
+                                hook_fn, hook_state = make_oblique_erasure_hook(
+                                    **oblique_by_layer[layer][condition.vector_kind.split(":", 1)[1].removesuffix("_tail")],
+                                    skip_first_position=args.oblique_skip_first_position,
+                                    tail_only=condition.vector_kind.endswith("_tail"),
+                                )
+                            elif is_stack_kind(condition.vector_kind):
                                 stack_entry = stacks_by_layer[layer][condition.vector_kind]
                                 hook_fn, hook_state = make_subspace_erasure_hook(
                                     basis=stack_entry["basis"],
@@ -703,7 +833,9 @@ def main() -> int:
                         "method": "multi_layer_subspace_erasure",
                         "target_variable": "free_form_correctness",
                         "representation_type": (
-                            "readable_subspace_stack" if is_stack_kind(condition.vector_kind) else "raw_direction"
+                            "npz_eraser"
+                            if is_oblique_kind(condition.vector_kind)
+                            else "readable_subspace_stack" if is_stack_kind(condition.vector_kind) else "raw_direction"
                         ),
                         "erasure_kind": condition.vector_kind,
                         "erasure_layers": layers,
@@ -776,6 +908,16 @@ def main() -> int:
                 },
             }
             if stacks_by_layer
+            else None
+        ),
+        "oblique_config": (
+            {
+                "eraser_npz": str(args.eraser_npz),
+                "eraser_npz_sha256": eraser_sha256,
+                "erasers": oblique_used,
+                "skip_first_position": args.oblique_skip_first_position,
+            }
+            if oblique_used
             else None
         ),
         "selection": selection_summary,

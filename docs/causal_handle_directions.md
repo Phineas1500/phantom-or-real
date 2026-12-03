@@ -6425,3 +6425,125 @@ texts are one to three sentences, so dependence on long-context
 structure reads as illegibility. Tally: 53 predictions, 35 confirmed,
 16 not, 1 intermediate, 1 not read; 10 Scholar jobs completed (plus the
 one failed at load). Summary docs/nx_summary.md.
+
+### Item DL — complete linear erasure of correctness on the item-D harness (registered 2026-12-03 21:20 UTC, before any generation)
+
+**Why.** Item D erased the probe's direction and the eight INLP
+directions behind it; a refit probe still reads 0.71–0.87 (flat through
+16 rounds), so by 2606.00926 the null is no necessity test. The rival
+2605.05715 erased with LEACE and lost 3.6 points. The open test is an
+erasure after which a refit probe fails.
+
+**Pre-step (activations only, done before this registration;
+`scripts/stage2_leace_erasers.py` → docs/leace_erasers_27b_property.json;
+eraser file results/stage2/erasure/leace_erasers_27b_property.npz,
+sha256 01acc1b8…1ef11bf4).** Last-prompt-token residuals, s1 train split
+(6,988 rows), five layers. Refit test AUC over all heights / heights
+3–4 / height 3 / height 4:
+
+| erasure | L15 | L30 | L40 | L45 | L53 |
+|---|---|---|---|---|---|
+| none | .79/.72/.70/.68 | .86/.81/.77/.78 | .89/.85/.85/.84 | .90/.86/.86/.84 | .90/.85/.84/.83 |
+| pooled class-mean difference (rank 1) | .49/.72/.70/.68 | .51/.81/.77/.78 | .52/.85/.85/.83 | .49/.86/.86/.84 | .51/.85/.84/.83 |
+| within: class-mean differences inside h3 and inside h4 (rank 2) | .72/.57/.49/.53 | .74/.58/.50/.50 | .74/.57/.52/.52 | .74/.58/.49/.54 | .75/.57/.49/.45 |
+| cellmeans: the eight height × correct cell means (rank 7) | .49/.48/.52/.50 | .45/.45/.47/.48 | .51/.52/.51/.51 | .50/.48/.48/.49 | .52/.52/.52/.48 |
+| LEACE, OAS covariance (rank 1) | .50/.64/.66/.64 | .51/.73/.71/.74 | .48/.76/.77/.74 | .50/.73/.72/.74 | .53/.79/.80/.78 |
+
+Three facts that set the design. (1) The pooled class-mean difference
+is the height axis (cosine 0.93–0.997 with it, 0.86–0.97 with the top
+principal direction). Removing it brings the all-heights refit to
+chance and leaves the refit inside heights 3–4, the rows every
+behavioral run here uses, exactly where it was. The 2026-12-03 note
+that this one direction is "the complete linear erasure" was wrong for
+those rows; it is corrected in the paper, README and literature notes
+with this commit. (2) The rank-2 within eraser brings the refit to
+chance inside each height; heights 3–4 pooled then read 0.57–0.58,
+which is what height alone gives (0.571). The rank-7 cellmeans eraser
+brings every refit to chance and removes height with it. (3) LEACE as
+published is incomplete here: with 6,988 rows and 5,376 dimensions its
+whitened read overfits and removes 48–62% of the held-out class-mean
+gap. So the erasers are orthogonal projections of class-mean spans,
+which are complete on held-out rows, and the load they add is handled
+by controls.
+
+**Design.** `scripts/stage2_subspace_erasure.py` with `--eraser-npz`
+(new rank-k eraser path; item D's conditions are unchanged, and the
+rank-1 case equals item D's clamp to 1e-6). Gemma-3-27B, TransformerLens,
+bf16, layers 15/30/40/45/53 at once, statistics from the s1 train split
+as in item D. Edit x ← x − (read (x − μ)) write on the prompt forward
+and at every decode step. BOS is left alone: its residual is identical
+in every prompt and holds nothing about the row (item D's random stacks
+clamped it). Rows: 128 = 32 per (height 3/4 × stage-1 correct/incorrect)
+from the s1 test split, selection seed 20260427, a superset of item D's
+16. Greedy, one generation per row and condition. Item D used 16 rows
+× 8 samples; the generation count per condition is the same and the
+rows are 8× as many, because rows are the unit of inference and a
+16-row interval is ±0.1. Ten shards (`--row-shard i/10`), at most 104
+generations each, Scholar 2 × A40, code from a snapshot of the
+registration commit.
+
+Conditions (8):
+1. `baseline`.
+2. `erase_within` — PRIMARY. The rank-2 within eraser at every prompt
+   position but BOS and every decode step. Last-token edit RMS on
+   h3–4 test rows 33 / 253 / 1,049 / 1,386 / 2,017 by layer (52% / 7% /
+   8% / 8% / 3% of the last-token variance).
+3. `erase_control_within_shuffle` — the same estimator on labels
+   permuted inside each height (edit RMS 32 / 365 / 813 / 956 / 1,242;
+   h3–4 refit stays 0.71–0.86).
+4. `erase_control_within_randwrite` — the same read coordinates,
+   written along random orthonormal directions: the same edit norm at
+   every token, class means left apart (h3–4 refit 0.72–0.86).
+5. `erase_within_tail` — the within eraser at the last prompt position
+   and the decode steps only, where the statistics were fit.
+6. `erase_control_within_shuffle_tail`.
+7. `erase_cellmeans_tail` — the rank-7 eraser at the same site.
+8. `erase_control_toppc7_tail` — the top 7 principal directions
+   orthogonal to the cellmeans span, same site.
+Not run: the rank-7 eraser at every token (41–88% of the last-token
+variance at L15–45; no outcome would be readable), the pooled rank-1
+direction (not a complete erasure, fact 1), LEACE (fact 3).
+
+**Metric and reader.** dP(strong) against the in-job baseline, row
+paired, row bootstrap (10k, seed 20260704);
+`scripts/stage2_leace_erasure_pool.py`. Gates: all 128 rows × 8
+conditions present and every shard reports the registered eraser
+sha256; delivery — on the prompt forward the read coordinates' RMS
+after the write is at most 10% of before, at every layer, for every
+clamp arm; for randwrite the read coordinates are kept (within 10%) and
+its edit norm equals `erase_within`'s at L15 (within 5%) and stays
+within a factor 2 at later layers. A failed gate on the primary or its
+two controls is EXECUTION-INVALID; on a tail arm or its control, that
+tail pair is not read.
+
+**54th registered prediction — NO-INFORMATION-SPECIFIC-COST:**
+`erase_within` is not both below baseline (dP CI < 0) and below both
+matched controls (both paired CIs < 0). My guess ≈ 70%. Branches,
+named now:
+- FREE — `erase_within` CI includes zero. The linear information
+  about success beyond height can be removed at every token at no cost
+  at this resolution (the CI half-width is reported as the MDE; an
+  effect of the rival's size is excluded only if that half-width is
+  ≤ 0.04). The paper's first claim widens from "the erased stack" to
+  "what is linearly decodable about success at a given height".
+- COSTLY-LIKE-CONTROLS — CI < 0 and worse than neither control.
+  Perturbation load; necessity not shown; the claim stays scoped to the
+  erased stack.
+- COSTLY-MIXED — worse than one control only; reported with which.
+- COSTLY-BEYOND-CONTROLS — CI < 0 and worse than both. The directions
+  along which correctness is linearly decodable within a height are
+  needed, which is the rival's entanglement account, for directions
+  that are not the probe's (the prediction fails).
+Tail pairs are read the same way, each against its own control; they
+say whether the information is needed at the place the probe reads it.
+My guesses: FREE 35%, like-controls or mixed 35%, beyond controls 30%;
+`erase_within_tail` free 65%, `erase_cellmeans_tail` free 45%.
+
+**Caveats recorded in advance.** The statistics are last-token
+statistics applied at other tokens (the tail arms are the
+in-distribution check). The within eraser leaves height readable, so
+"complete" means within height; the every-token rank-7 version is not
+tested. Greedy decoding on 128 rows of one task and one model.
+Changes from the proposal of 2026-12-03 ("clamp the class-mean
+direction, 16 rows, k = 8"): the direction (fact 1), the row design,
+and BOS.

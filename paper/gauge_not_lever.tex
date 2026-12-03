@@ -426,10 +426,15 @@ projections a new probe still decodes correctness at AUC
 $0.71$--$0.87$ ($0.79$--$0.90$ before any), and the plateau holds
 through sixteen rounds. The reason is geometric. The probe's direction
 is nearly orthogonal to the difference of the class means (cosine
-$\le 0.02$ at every layer), and the class-mean difference is what
-carries the linear information: removing that one direction brings a
-refit probe to chance (test AUC $0.49$--$0.52$), the condition LEACE
-enforces. So the two results are not yet in conflict. Ours shows that
+$\le 0.02$ at every layer), and equal class means are the condition
+LEACE enforces. That difference has two parts. Pooled over heights it
+is the height axis (cosine $0.93$--$1.00$): removing that one direction
+brings a probe refit on all heights to chance ($0.49$--$0.52$) and
+leaves a probe refit inside heights 3--4, the rows our interventions
+use, where it was ($0.72$--$0.86$). The differences inside height 3
+and inside height 4 (rank 2) carry success beyond difficulty: removing
+them brings the refit inside each height to chance ($0.45$--$0.54$).
+So the two results are not yet in conflict. Ours shows that
 the directions a probe reads can be removed at no cost while
 matched-rank random stacks destroy: no direction a probe in our battery
 reads is load-bearing, which is why months of steering those
@@ -438,8 +443,8 @@ epiphenomenal2026}, repaired nothing. It does not show that the model
 can do without the information. That is the limit
 \citet{refitprobe2026} names: while a refit probe recovers, a near-zero
 task drop does not establish that the variable was unneeded. Erasing
-the class-mean direction under our controls is the test that would, and
-it is unrun.
+the within-height class-mean directions under matched controls is the
+test that would; it is registered and not yet read.
 
 % FIG 1 anchor: erasure forest plot + variance inset (item D pooled +
 % telemetry). Data frozen in
@@ -906,8 +911,9 @@ $0.10$--$0.16$ on nulls; positive results are one task family, one
 model (with the stated Qwen and subtype scope); brittleness and
 entropy telemetry are unrun. The erasure removes nine probe directions
 per layer and leaves correctness decodable; the complete erasure (the
-class-mean direction, after which a refit probe is at chance) is
-unrun against matched controls, so non-necessity is shown for the
+class-mean differences inside each height, after which a refit probe
+is at chance) is registered against matched controls and not yet read,
+so non-necessity is shown for the
 directions probes read and not for the information
 \citep{refitprobe2026}. The closed loop is an existence proof,
 not a method: it closes because candidate addresses are enumerable
