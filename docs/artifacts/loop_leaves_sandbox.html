@@ -271,10 +271,10 @@
 
   <h2>Where it stands</h2>
   <div class="status">
-    <div><div class="big">53</div><div class="eyebrow">predictions registered before data</div></div>
-    <div><div class="big">35</div><div class="eyebrow">confirmed</div></div>
+    <div><div class="big">54</div><div class="eyebrow">predictions registered before data</div></div>
+    <div><div class="big">36</div><div class="eyebrow">confirmed</div></div>
     <div><div class="big">16</div><div class="eyebrow">refuted (selection, deployment, detection, length, aim, the neuron account, and attention alone)</div></div>
-    <div><div class="big">$211</div><div class="eyebrow">181 H100 jobs, plus 10 on university GPUs</div></div>
+    <div><div class="big">$211</div><div class="eyebrow">181 H100 jobs, plus 20 on university GPUs</div></div>
   </div>
   <p style="margin-top:22px">Every step was registered before launch, every intervention audited for delivery on independent channels, and every artifact is committed. Five settings on Gemma, two disjoint draws each on real and renamed text, the blind reading on both, a second model on the same questions and on a fresh frame, a depth ladder on both models, an attention read of the write, a content control against random and sign-reversed vectors, and two more reading tasks.</p>
 
@@ -321,6 +321,7 @@
     <tr><td class="n">NXQ-n</td><td>the controls for Qwen's neuron write: random neurons of the same size, wrong candidates, fewer and more neurons, and the write split along and across the nudge</td><td>top 64 neurons +0.59, random neurons +0.01, wrong candidates +0.01; prediction confirmed; 16 neurons +0.49; the part across the nudge still +0.24 <span class="pill">write</span></td></tr>
     <tr><td class="n">NXQ-l</td><td>the readability test on the 64 neurons that carry Qwen's repair, against random neurons and neurons from the same layers</td><td>descriptions hold for 6 / 64 (random 35 / 64, same layers 22 / 64); prediction confirmed; no test text fires 56 of the 64 <span class="pill">write</span></td></tr>
     <tr><td class="n">AA</td><td>do aim signals from other sources (a second model, step-by-step reasoning) agree on the right candidate? recorded branches only, no new runs</td><td>nudging where two agree nets −1.5 points; when both are wrong they pick the same wrong candidate 66% of the time (chance 8%) <span class="pill meter">loop</span></td></tr>
+    <tr><td class="n">DL</td><td>back in the sandbox: remove everything a fresh probe could read about correctness, with look-alike controls, and see whether the answers survive</td><td>at the spot the probe reads, 56 / 128 correct with and without the removal; at every word the controls score 0 / 128, so that version says nothing; prediction confirmed, weakly <span class="pill">sandbox</span></td></tr>
   </table>
   </div>
 </div>

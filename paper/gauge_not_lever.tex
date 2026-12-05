@@ -442,9 +442,33 @@ directions, by us \citep[replicating]{detection2026,
 epiphenomenal2026}, repaired nothing. It does not show that the model
 can do without the information. That is the limit
 \citet{refitprobe2026} names: while a refit probe recovers, a near-zero
-task drop does not establish that the variable was unneeded. Erasing
-the within-height class-mean directions under matched controls is the
-test that would; it is registered and not yet read.
+task drop does not establish that the variable was unneeded.
+
+We ran the test that would, registered in advance, on $128$ rows
+($32$ per height $\times$ outcome cell, greedy decoding) with the
+within-height class-mean directions erased at the same five layers.
+At the readout site (the last prompt token and every generated token)
+the erasure is free: $56$ of $128$ rows are correct, as at baseline
+($\Delta P = 0.000$ $[-0.055, +0.055]$; the same estimator on
+labels shuffled within height, $-0.031$ $[-0.094, +0.031]$). Removing
+the eight height $\times$ outcome cell means (rank 7, after which
+every refit including height is at chance) gives $55$ of $128$
+($-0.008$ $[-0.062, +0.039]$), while removing the top seven principal
+directions at the same site costs $14$ points
+($-0.141$ $[-0.227, -0.055]$). Erased at every prompt token the test
+is uninformative: both matched controls (shuffled labels; the same
+read coordinates written along random directions) score $0$ of $128$
+and the real eraser $9$ of $128$, because statistics fit at the last
+token are far off at prompt-body tokens (the read coordinates there
+are $45\times$ and $11\times$ larger at layers 15 and 30). So where a probe
+reads correctness, the model can do without everything linear about
+success at a given height; whether it can do without that information
+at every token is not settled, and a cost below about five points at
+the readout site (theirs was $3.6$) is not excluded. Two limits of the
+readout-site arms: prompt-body tokens are untouched, so layers between
+the erased ones can read the signal back from them, and the erasers
+were fit and refit-checked at the last prompt token, not at generated
+tokens.
 
 % FIG 1 anchor: erasure forest plot + variance inset (item D pooled +
 % telemetry). Data frozen in
@@ -912,9 +936,12 @@ model (with the stated Qwen and subtype scope); brittleness and
 entropy telemetry are unrun. The erasure removes nine probe directions
 per layer and leaves correctness decodable; the complete erasure (the
 class-mean differences inside each height, after which a refit probe
-is at chance) is registered against matched controls and not yet read,
+is at chance) is free at the readout site
+($0.000$ $[-0.055, +0.055]$, $n{=}128$) and uninformative at every
+prompt token, where matched controls destroy the answer,
 so non-necessity is shown for the
-directions probes read and not for the information
+directions probes read and for the within-height information at the
+readout site, and not for the information wherever it sits
 \citep{refitprobe2026}. The closed loop is an existence proof,
 not a method: it closes because candidate addresses are enumerable
 from the prompt, a property most tasks lack. Rows are independently

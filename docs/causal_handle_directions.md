@@ -6584,3 +6584,81 @@ tail arms the ratio is taken over every position the arm clamps (the
 last prompt position and the decode steps together); the every-token
 arms keep the registered gate. No other rule changes. Written before
 any shard finished and before any pooled number exists.]
+[DL READ 2026-12-05 05:55 UTC — 54th CONFIRMED by the registered rule,
+branch COSTLY-LIKE-CONTROLS. The primary arm is a floor result; the
+tail arms carry the evidence. All ten shards completed (jobs
+498522–498531, 1 h 48 to 1 h 56 each, the last at 05:44 UTC): 128 rows
+× 8 conditions, every shard reports the registered eraser sha256.
+Reader as committed in e44cb8f →
+docs/leace_erasure_27b_property_pooled.json. No outcome of a finished
+shard was read before the pooled run.
+Baseline (greedy) 56/128 = 0.438: 0.797 on stage-1-correct rows, 0.078
+on stage-1-incorrect rows.
+Delivery. Every-token arms leave 0.85% (within) and 0.68% (shuffle) of
+the read RMS at the worst layer. randwrite keeps the read coordinates
+(0.997–1.001) with 1.00 / 1.16 / 0.81 / 0.70 / 0.93 of `erase_within`'s
+edit norm by layer. Tail arms under the amended gate: 0.8–1.3%. Under
+the gate as first registered all four tail arms fail at L15 (11–17% at
+the one prompt position) and three at L30 (12–16%; within_tail 7%), as
+the bf16 check said they would; without the amendment no tail pair is
+read.
+
+| arm | strong acc | dP vs baseline [95% CI] | rows lost / gained | parse rate |
+|---|---|---|---|---|
+| `erase_within` (PRIMARY) | 0.070 | −0.367 [−0.453, −0.281] | 49 / 2 | 0.95 |
+| `erase_control_within_shuffle` | 0.000 | −0.438 [−0.523, −0.352] | 56 / 0 | 0.94 |
+| `erase_control_within_randwrite` | 0.000 | −0.438 [−0.523, −0.352] | 56 / 0 | 0.05 |
+| `erase_within_tail` | 0.438 | +0.000 [−0.055, +0.055] | 6 / 6 | 0.93 |
+| `erase_control_within_shuffle_tail` | 0.406 | −0.031 [−0.094, +0.031] | 10 / 6 | 0.93 |
+| `erase_cellmeans_tail` | 0.430 | −0.008 [−0.062, +0.039] | 6 / 5 | 0.92 |
+| `erase_control_toppc7_tail` | 0.297 | −0.141 [−0.227, −0.055] | 26 / 8 | 0.84 |
+
+Paired contrasts: within − shuffle +0.070 [+0.031, +0.117]; within −
+randwrite +0.070 [+0.031, +0.117]; within_tail − shuffle_tail +0.031
+[−0.023, +0.086]; cellmeans_tail − toppc7_tail +0.133 [+0.047, +0.219];
+within_tail − within +0.367 [+0.281, +0.453]; cellmeans_tail −
+within_tail −0.008 [−0.062, +0.039]. MDE half-width of the primary
+0.086.
+
+Reading. (1) Primary: below baseline and worse than neither control →
+COSTLY-LIKE-CONTROLS, the 54th prediction holds. It holds trivially:
+both controls score 0 of 128, so "below both controls" could not have
+occurred. An every-token edit of this size destroys the answer
+whatever it erases (the real eraser keeps 9 of 128 rows and is the
+least damaging of the three; randwrite leaves 6 of 128 replies
+parseable). The 21:55 UTC note expected this from the size of the edit
+at prompt-body tokens. The arm does not test necessity, and the
+paper's first claim does not widen to every token. Both controls
+collapse with BOS left alone, so a BOS clamp is not needed for an
+every-token control to collapse.
+(2) Tail pairs, read under the amended gate: both FREE and neither
+worse than its control. With the rank-2 within eraser at the last
+prompt position and every decode step, 56 of 128 rows are correct, as
+at baseline. With the rank-7 eraser, which removes height too, 55 of
+128. The top-7-principal-direction control at the same site costs 14
+points. At the place where the probe reads it, what is linearly
+decodable about success within a height can be removed at no
+measurable cost. The CI half-width is 0.055, above the 0.04 named in
+the registration, so a cost of the rival's size (3.6 points) is not
+excluded.
+(3) Guesses against outcomes: primary FREE 35% / like-controls or
+mixed 35% / beyond controls 30% → like-controls; `erase_within_tail`
+free 65% → free; `erase_cellmeans_tail` free 45% → free.
+
+Limits of the tail result, and post hoc descriptives (not registered).
+- The tail edits are not small at the decode steps. The eraser's mean
+  is the last-prompt-token mean, and at decode positions the read
+  coordinates are 63 × / 13 × / 1 × / 8 × / 3.6 × their size at the
+  last prompt position (L15 … L53), so the within_tail edit is 53% /
+  10% / 2% / 11% / 5% of the residual norm there. Rows do change: 12
+  of 128 change correctness under within_tail, 11 under
+  cellmeans_tail, 16 under the shuffled control, 34 under the top-7
+  control. The changes are balanced and at or below the shuffled
+  control's rate.
+- The erasers were fit and refit-checked at the last prompt token.
+  Whether a probe fit on decode-step states reads correctness after
+  the edit was not tested.
+- Prompt-body positions are untouched in the tail arms, so layers
+  between the clamped ones can read the signal back from them.
+- Greedy decoding, 128 rows, one task, one model. Every reply runs to
+  the 96-token cap, as at baseline.]

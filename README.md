@@ -8,12 +8,12 @@ behavioral/probing pipeline on depth-controlled ontology-reasoning tasks
 (InAbHyD; see `docs/BEHAVIORAL_DATA_PLAN.md`), grew into a pre-registered
 causal program on those tasks (34 verdicts, closed 2026-08-19), and then
 took the repair loop to natural text: WikiHop, HotpotQA, SQuAD,
-knowledge-conflict frames, and long table documents (53 registered
-directional predictions: 35 confirmed, 16 not, 1 intermediate, 1 not
-read; ≈ $211 / 181 H100 jobs plus 10 Scholar jobs).
+knowledge-conflict frames, and long table documents (54 registered
+directional predictions: 36 confirmed, 16 not, 1 intermediate, 1 not
+read; ≈ $211 / 181 H100 jobs plus 20 Scholar jobs).
 
-**Status (2026-12-03): all experiments are closed (last: item NXQ, the
-Qwen port of Part 4, and its neuron control NXQ-n). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
+**Status (2026-12-05): all experiments are closed (last: item DL, the
+complete-erasure test of the first claim). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
 (through 2026-08-19); the natural-text, table, and neuron-decomposition
 results are not yet folded in.
 
@@ -53,9 +53,21 @@ survive is blind deployment, because knowing which answers are wrong
   all-heights refit to chance (0.49–0.52) and leaves the refit inside
   heights 3–4, the rows tested, unchanged (0.72–0.86). The class-mean
   differences inside each height (rank 2) carry the rest: removing
-  them brings the within-height refit to chance (0.45–0.54). Erasing
-  those behaviourally is item DL, registered 2026-12-03; see "What's
-  next".
+  them brings the within-height refit to chance (0.45–0.54).
+- **Erasing all of it at the readout site costs nothing measurable**
+  (item DL, 128 rows, greedy; 54th prediction, confirmed by the
+  registered rule). With the within-height class-mean directions
+  removed at the last prompt token and every generated token, 56 of
+  128 rows are correct, as at baseline (dP +0.000 [−0.055, +0.055];
+  shuffled-label control −0.031). Removing the eight height × outcome
+  cell means (rank 7, height included) gives 55 of 128 (−0.008
+  [−0.062, +0.039]), while the top 7 principal directions at the same
+  site cost 14 points (−0.141 [−0.227, −0.055]). Scope: the same
+  erasure at every prompt token is uninformative, because both
+  matched controls score 0 of 128 there (the real eraser 9 of 128), so
+  the registered primary arm is a floor result; prompt-body tokens
+  stay untouched in the readout-site arms; and a cost under about 5
+  points is not excluded (the rival account reports 3.6).
 - **The lever is elsewhere**: a rank-8 channel at concept-mention tokens
   (L30) repairs held-out failures (+0.245) and passes the full
   specificity ladder — random subspaces null, matched noise destructive.
@@ -219,11 +231,11 @@ python -m src.generate_examples --counts full
 1. **The paper**: fold Parts 2–4 into `paper/gauge_not_lever.tex` and add
    related work published since August (`docs/litsweep_2026-12-02.md`
    lists the must-cites and the action items).
-2. **The complete-erasure test** (item DL, registered 2026-12-03, in
-   flight on Scholar; the one run that bears on the paper's first
-   claim): erase the within-height class-mean directions at the five
-   readable layers, at every token and at the readout site alone, with
-   matched controls, on 128 rows of the item-D harness. See the
-   registry (item DL) and `docs/leace_erasers_27b_property.json`.
+2. Open on the first claim, not planned: an every-token erasure that is
+   not load-dominated (item DL's statistics come from the last prompt
+   token and are far off at prompt-body tokens; position-wise
+   statistics would be the fix), and a refit check on decode-step
+   states. See the registry (item DL) and
+   `docs/leace_erasure_27b_property_pooled.json`.
 3. Optional: the Qwen3.8 bridge on H100 (entry gates pre-cleared, see
    `docs/qwen38_gauge_summary.md`).

@@ -194,7 +194,7 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
 <main>
 
 <header class="col">
-  <p class="eyebrow">Research summary · as of December 3, 2026</p>
+  <p class="eyebrow">Research summary · as of December 5, 2026</p>
   <h1>Phantom or Real?</h1>
   <p class="lede">A language model's insides predict whether it is about to answer correctly. We spent the year asking whether that signal does anything, and what actually decides the answer.</p>
   <div class="answer">
@@ -243,11 +243,21 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
     <div class="finding">
       <h3>Deleting what the probe reads costs nothing <span class="num">+0.05 vs −0.38</span></h3>
       <p>Months of attempts to push the gauge toward "correct" never fixed anything. So we ran the test the other way: erase the direction the probe reads, and the eight next-best directions behind it, at all five readable layers and every word. Accuracy didn't move. Erasing a random block of the same size wrecked the model. The directions the probe uses report on the computation without taking part in it.</p>
-      <p>One caveat, found in December. A fresh probe trained after this erasure can still read correctness almost as well (0.71 to 0.87, against 0.79 to 0.90 before). The information survives because it sits along other directions, the differences between the average "right" state and the average "wrong" state for puzzles of the same size, which the probe's own direction barely overlaps. Removing those does leave a fresh probe at chance. A run that tests whether the model's answers survive that removal was registered on December 3 and is in progress. Until it is read, the result is that the model doesn't need the directions our probes used, not that it needs no readable trace of correctness.</p>
+      <p>One caveat, found in December. A fresh probe trained after this erasure can still read correctness almost as well (0.71 to 0.87, against 0.79 to 0.90 before). The information survives because it sits along other directions, the differences between the average "right" state and the average "wrong" state for puzzles of the same size, which the probe's own direction barely overlaps. Removing those does leave a fresh probe at chance. So this first test shows that the model doesn't need the directions our probes used, not that it needs no readable trace of correctness. The next test asks that.</p>
     </div>
     <figure>
       <div class="chart"><svg viewBox="0 0 620 104" role="img" aria-label="bar chart"><line class="grid" x1="281.2" x2="281.2" y1="22" y2="98"/><text class="tick" x="281.2" y="14" text-anchor="middle">−0.40</text><line class="grid" x1="363.8" x2="363.8" y1="22" y2="98"/><text class="tick" x="363.8" y="14" text-anchor="middle">−0.20</text><line class="zero" x1="446.2" x2="446.2" y1="22" y2="98"/><text class="tick" x="446.2" y="14" text-anchor="middle">0</text><line class="grid" x1="528.8" x2="528.8" y1="22" y2="98"/><text class="tick" x="528.8" y="14" text-anchor="middle">+0.20</text><text class="lab" x="0" y="47">Erase the whole readable gauge</text><rect class="b-gauge" x="446.2" y="37" width="20.6" height="14" rx="1.5"/><path class="ci" d="M417.4 44H528.8M417.4 39V49M528.8 39V49"/><text x="534.8" y="48">+0.05</text><text class="lab" x="0" y="77">Erase a random block, same size</text><rect class="b-neg" x="289.5" y="67" width="156.8" height="14" rx="1.5"/><text x="452.2" y="78">−0.38</text></svg></div>
       <figcaption>Change in the probability of a correct answer after erasure, Gemma 3 27B. Whisker is the 95% interval. A similar paper (arXiv 2605.05715) found that a more complete kind of erasure hurt; ours, deleting the probes' directions, found no cost. The two have not been compared directly.</figcaption>
+    </figure>
+
+    <div class="finding">
+      <h3>Deleting everything a probe could read, at the spot it reads <span class="num">0.00 vs −0.14</span></h3>
+      <p>In December we removed those other directions too, on 128 puzzles, and set each removal beside a look-alike that deletes just as much but nothing about correctness. At the spot where the probe reads (the last word of the puzzle and every word the model then writes), the answers hold: 56 of 128 correct, the same as with no edit. Removing the puzzle-size signal as well gives 55. The spot is not numb: deleting the seven directions the state varies along most costs 14 points there.</p>
+      <p>Removing the same directions at every word of the puzzle tells us nothing. The look-alike built from shuffled labels drops the model to 0 of 128 and the real removal to 9 of 128, so the damage there comes from the size of the edit, not from what it deletes. The model does not need the readable trace of correctness at the place we read it. Whether it needs that trace earlier in the puzzle is open, and with 128 puzzles a cost under about 5 points can't be ruled out.</p>
+    </div>
+    <figure>
+      <div class="chart"><svg viewBox="0 0 620 194" role="img" aria-label="bar chart"><line class="grid" x1="281.2" x2="281.2" y1="22" y2="188"/><text class="tick" x="281.2" y="14" text-anchor="middle">−0.40</text><line class="grid" x1="363.7" x2="363.7" y1="22" y2="188"/><text class="tick" x="363.7" y="14" text-anchor="middle">−0.20</text><line class="zero" x1="446.2" x2="446.2" y1="22" y2="188"/><text class="tick" x="446.2" y="14" text-anchor="middle">0</text><line class="grid" x1="528.7" x2="528.7" y1="22" y2="188"/><text class="tick" x="528.7" y="14" text-anchor="middle">+0.20</text><text class="lab" x="0" y="47">Readout spot: erase the signal</text><path class="ci" d="M423.5 44H468.9M423.5 39V49M468.9 39V49"/><text x="474.9" y="48">0.00</text><text class="lab" x="0" y="77">Readout spot: and puzzle size</text><rect class="b-gauge" x="442.9" y="67" width="3.3" height="14" rx="1.5"/><path class="ci" d="M420.6 74H462.3M420.6 69V79M462.3 69V79"/><text x="468.3" y="78">−0.01</text><text class="lab" x="0" y="107">Readout spot: 7 largest directions</text><rect class="b-neg" x="388.0" y="97" width="58.2" height="14" rx="1.5"/><path class="ci" d="M352.6 104H423.5M352.6 99V109M423.5 99V109"/><text x="452.2" y="108">−0.14</text><text class="lab" x="0" y="137">Every word: erase the signal</text><rect class="b-gauge" x="294.8" y="127" width="151.4" height="14" rx="1.5"/><path class="ci" d="M259.3 134H330.3M259.3 129V139M330.3 129V139"/><text x="452.2" y="138">−0.37</text><text class="lab" x="0" y="167">Every word: shuffled look-alike</text><rect class="b-neg" x="265.5" y="157" width="180.7" height="14" rx="1.5"/><path class="ci" d="M230.5 164H301.0M230.5 159V169M301.0 159V169"/><text x="452.2" y="168">−0.44</text></svg></div>
+      <figcaption>Change in the share of correct answers on 128 puzzles after removing everything a fresh probe could read about correctness, Gemma 3 27B. Whiskers are 95% intervals. The similar paper's cost (3.6 points) sits inside the interval at the readout spot, so the two results still do not conflict.</figcaption>
     </figure>
 
     <div class="finding">
@@ -516,14 +526,14 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
 </section>
 
 <section class="part" aria-labelledby="where-h">
-  <div class="rail"><span class="pn">Now</span><span class="when">December 3</span></div>
+  <div class="rail"><span class="pn">Now</span><span class="when">December 5</span></div>
   <div class="stack-lg col">
     <h2 id="where-h">Where the project stands</h2>
     <div class="tally">
-      <div><span class="big">53</span><span class="cap">registered predictions since the loop work began</span></div>
-      <div><span class="big l">35</span><span class="cap">confirmed</span></div>
+      <div><span class="big">54</span><span class="cap">registered predictions since the loop work began</span></div>
+      <div><span class="big l">36</span><span class="cap">confirmed</span></div>
       <div><span class="big" style="color: var(--neg)">16</span><span class="cap">not confirmed</span></div>
-      <div><span class="big">191</span><span class="cap">GPU jobs, about $211</span></div>
+      <div><span class="big">201</span><span class="cap">GPU jobs, about $211</span></div>
     </div>
     <p>One more prediction came out intermediate and one was never read because its gate ruled it out. The predictions that failed cluster in a few places: picking branches with a probe, running blind without harming correct answers, detecting failures from the hidden state, steering in long tables, aiming without labels, explaining Gemma's lever with neurons, and repairing by attention alone.</p>
     <div class="stack">
@@ -531,7 +541,7 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
       <ul class="plain">
         <li>Fold the real-text, table and neuron results into the paper draft, which currently stops at the puzzles.</li>
         <li>Add the related work published since August. The December 2 literature sweep lists what to cite.</li>
-        <li>Read the stricter erasure test from part 1, now running: remove the directions that carry the readable signal and see whether the answers survive.</li>
+        <li>Possible follow-up to the erasure test in part 1: a version for every word of the puzzle whose look-alike controls don't wreck the model.</li>
       </ul>
     </div>
   </div>
