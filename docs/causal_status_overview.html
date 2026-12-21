@@ -1888,6 +1888,12 @@
     <table>
       <tr><th>Status</th><th>Work</th><th>Why</th><th>ETA</th></tr>
       <tr>
+        <td><span class="chip run">running</span></td>
+        <td>Item DR — steering along a better-fitted correctness probe: at the readout site, five layers at once, the coordinate along the probe is set to the other class's mean or two gaps past it; probes at C = 0.001 and 0.0001 and the class-mean difference, against a shuffled-label probe and a random direction pushed equally far; item DL's 128 rows, greedy; eight Scholar A40 shards (jobs 507516–507523)</td>
+        <td>The 55th prediction, registered Dec 21: pushing toward "correct" does not repair wrong answers beyond the control. arXiv 2611.20371 shows weakly penalized probes find low-variance directions that decode and do not steer; ours were weakly penalized, and the steering null on this model rests on 8 questions. If the push repairs, the first claim is rewritten</td>
+        <td>about 17 h of two-GPU time plus queue</td>
+      </tr>
+      <tr>
         <td><span class="chip done">done</span></td>
         <td>Item DL — complete linear erasure of correctness on the Part 2 harness: the class-mean differences inside heights 3 and 4 (after which a probe refit inside a height is at chance) erased at five layers, at every token and at the readout site alone, against shuffled-label and same-size controls; 128 rows, greedy (10 Scholar A40 jobs, $0)</td>
         <td><b>54th CONFIRMED by the registered rule (weakly)</b>: at every token the eraser scores 9 of 128 and both controls 0 of 128, so that arm cannot separate information from load. At the readout site the erasure is free: 56 of 128 as at baseline (+0.000 [−0.055, +0.055]); rank-7 eraser −0.008; top-7 principal directions −0.141 (Part 20)</td>

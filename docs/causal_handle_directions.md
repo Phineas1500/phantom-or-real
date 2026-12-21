@@ -6794,3 +6794,7 @@ every branch and gate. Launch through
 `scripts/stage2_leace_erasure_27b_property.sbatch` with `DL_CTX` = a
 snapshot of scripts/ and src/ at the registration commit. No outcome is
 read until all eight shards are in.
+
+[LAUNCHED 2026-12-21 16:21 on Scholar from the snapshot of registration commit
+4d3e634: A0–A3 = jobs 507516, 507518, 507520, 507522; B0–B3 = 507517,
+507519, 507521, 507523. All pending at the time of this note.]
