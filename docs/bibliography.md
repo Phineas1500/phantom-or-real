@@ -47,6 +47,16 @@ sections; add new sources here FIRST, then cite.
 - **2306.03341 ITI (Li et al.)** — truthfulness intervention lineage
   root; truthfulness/helpfulness tradeoff. [L3]
 
+- **2612.23653 Tang, Wang, Lu & Tao** — "Beyond Voting" (MBCC): one
+  fixed direction from the mean gradient of the reference-vs-recurring-
+  wrong-answer margin, added at the last prompt token over five layers;
+  Pass@10 +2.80 pp macro over 12 context-QA settings (probe direction
+  +0.04, endpoint difference +0.21); 1,160 instances gained, 433 lost;
+  random −0.4 and reversed −23.1 on Qwen×MuSiQue. Reference answers
+  needed to build it, none at inference. No erasure test. Bib key
+  `branchcontrast2026`; cited in §4 block 2. [arXiv HTML 2026-12-21,
+  cited numbers checked]
+
 ## C. Steering-rigor critiques (§4 block 4; appendix checklist)
 
 - **2407.12404 Tan et al.** — per-input anti-steerability under aggregate
@@ -76,6 +86,15 @@ sections; add new sources here FIRST, then cite.
 
 ## D. Methods bar & precedents (§3, §4 block 3)
 
+- **2611.20371 Emneby, Yocum & Allen** — "Pretty Linear Liars"
+  (NeurIPS'26 workshop): unregularized regression probes load on
+  low-variance directions that decode best and are inert under
+  intervention; ridge with the penalty picked on intervention loss lands
+  near the DAS direction. Theory covers regression probes on continuous
+  targets, one LLM (Llama-2-7B). Applies to item D's probes (see
+  docs/probe_direction_variance_27b_property.json). Bib key
+  `linearliars2026`; cited in §4 block 3 and §erasure. [arXiv HTML
+  2026-12-21, cited claims checked]
 - **2507.08802** — causal-abstraction vacuity (NeurIPS'25 spotlight) →
   state encoding assumptions explicitly. [L1]
 - **2511.04638** — harmless vs pernicious divergence; behavioral
@@ -141,6 +160,23 @@ sections; add new sources here FIRST, then cite.
   are approximately orthogonal. Bib key `kumaran2026`; cited in the
   discussion's verbal-channel paragraph. [arXiv abstract 2026-12-03;
   UNV]
+
+- **2612.00761 Jin et al.** — "Knowing Without Saying" (NeurIPS'26):
+  knowledge conflict in multi-hop QA, three 7–8B models × three
+  datasets. The probe direction for the final answer preference and the
+  unembedding contrast between the two answers are nearly orthogonal;
+  suppression along them flips the preference in 0% vs 52.7% of 360
+  cases (answers repaired 6.4% vs 15.3%). Stronger suppression reaches
+  46.4% repaired and turns 17.5% of correct clean answers wrong. Bib key
+  `knowingsaying2026`; cited in §4 block 5. [arXiv HTML 2026-12-21,
+  cited numbers checked]
+- **2612.01038 Huang, He & Cui** — "Right Fact, Wrong Person": two-hop
+  lookups with two people sharing a fact; editing one person's fact
+  spills onto the other. Own-token fact intact in 97.8% of spillovers;
+  fixed 3D query offsets in 8–20 late heads repair 79–100% in six 7B–32B
+  transformers (Gemma3-27B included), random heads 0–3%. Induced errors,
+  not natural ones. Bib key `sharedsource2026`; cited in §4 block 5.
+  [arXiv HTML 2026-12-21, cited numbers checked]
 
 ## F. Task, tooling, and infrastructure
 

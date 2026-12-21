@@ -293,7 +293,17 @@ gains \citep{steervec2025}, and probe-gated deployment is published
 label-specificity, or decodability dissociations; SAE-RSV
 \citep{saersv2025} shows raw vectors are mostly noise and filtering
 helps --- we show a causally-identified filter is, in our setting,
-necessary, and what it retains is label-specific.
+necessary, and what it retains is label-specific. Closest in
+deployment, \citet{branchcontrast2026} average the gradient of the
+margin between the reference answer and a recurring wrong answer into
+one fixed direction, and add it at the last prompt token with no
+per-question label. On twelve model--dataset settings in
+context-grounded question answering it raises the chance that one of
+ten samples is correct by $2.8$ points on average, where a probe's
+direction adds $0.04$ and the difference of endpoint activations
+$0.21$. That is the reading--control gap we study, without an erasure
+test and with a measured price: $433$ question instances lost against
+$1{,}160$ gained.
 
 \paragraph{The methods bar.} We adopt the state-encoding explicitness
 demanded by causal-abstraction critiques \citep{vacuity2025} (fixed
@@ -302,8 +312,11 @@ harmless-versus-pernicious vocabulary of \citet{nullspace2026} for the
 probe readout, mean-projection over INLP for the erasure operation
 \citep{erasechoice2025}, the refit criterion of \citet{refitprobe2026}
 for erasure-based necessity claims (which our erasure meets in its
-controls and not in its depth; Section~\ref{sec:erasure}), and the
-subspace-illusion discipline of
+controls and not in its depth; Section~\ref{sec:erasure}), the warning
+of \citet{linearliars2026} that weakly penalized regression probes
+settle on low-variance directions that decode well and are inert under
+intervention (it applies to our probes; Section~\ref{sec:erasure}), and
+the subspace-illusion discipline of
 \citet{makelov2023} (with \citet{wu2024} as counterpoint) via fresh-row
 and basis-provenance guards. Steering-rigor critiques
 \citep{axbench2025, tan2024, pres2024, ali2025, brumley2024} function
@@ -313,8 +326,8 @@ here as the checklist our controls answer (Table~\ref{tab:controls}).
 reports the same structural phenomenon on a different variable and
 model family: a small privileged subspace is causally dominant while
 decodable-but-inert content lives elsewhere \citep{workspace2026},
-independently replicated on a relative of our second model. Two
-further results find the anatomy on other variables. In agents that ask
+independently replicated on a relative of our second model. Further
+results find the anatomy on other variables. In agents that ask
 needless clarifying questions, the belief that the request is
 unambiguous is decodable, causally inert and orthogonal to the decision
 in four of five model families, while a separately learned direction
@@ -323,9 +336,24 @@ covers one behaviour and has no erasure test. At the level of
 sparse-autoencoder features, the features a truth probe weights and the
 features that drive the output overlap by about $12\%$, and ablating
 the shared ones flips the output far more often than the probe-only
-ones \citep{decodnotcausal2026}. We cite
+ones \citep{decodnotcausal2026}. When a passage contradicts what the
+model remembers, the direction that linearly predicts its final answer
+preference is nearly orthogonal to the unembedding contrast between the
+two candidate answers. Suppressing the updates opposed to the first
+flips that preference in none of $360$ cases, and suppressing those
+opposed to the second flips it in $52.7\%$ (generated answers repaired:
+$6.4\%$ and $15.3\%$) \citep{knowingsaying2026}. Their effective
+direction is built from the two candidate answers; our donor-free vector
+is shared across rows and needs an address, not an answer. In two-hop
+lookups where a model answers about one person from another's entry, the
+right fact stays readable at the person's own token in $97.8\%$ of the
+errors, and fixed three-dimensional offsets to the queries of a few late
+attention heads repair $79$--$100\%$ of them in six transformers of 7B
+to 32B parameters, Gemma~3~27B among them \citep{sharedsource2026}.
+Those errors are induced by editing one person's fact; the failures we
+repair are the model's own. We cite
 these as convergence on the anatomy --- not prior art on correctness,
-repair, or the label battery.
+the repair of natural failures, or the label battery.
 
 \section{Results}\label{sec:results}
 
@@ -388,8 +416,21 @@ nothing where the readout lives. We therefore claim
 \textbf{non-necessity} of the readable subspace, never that the axis is
 ``specially inert'' among same-norm directions: the destructive
 controls prove the erasure family has behavioral teeth at matched rank
-and norm, and the low-variance mechanism explains the asymmetry. By the
-same discipline, the null is bounded, not proven zero: the minimum
+and norm, and the low-variance mechanism explains the asymmetry. Low
+variance is also what a weakly penalized probe selects
+\citep{linearliars2026}, so this null may say as much about the probe as
+about the signal. A post hoc check on stored activations supports that
+reading. Across rows of the same height, the five probe directions carry
+$0.03$--$0.18$ of the average per-dimension variance and the eight behind
+each at most $0.01$. The probes' penalty,
+chosen on validation AUC, sat at the strong end of our grid
+($C{=}0.01$), and one ten times stronger scores higher at every layer on
+directions with $3$--$8$ times the variance (cosine $0.82$--$0.88$ to
+ours). We have not erased or steered along those. The complete erasure
+reported below does not depend on the penalty: it equalizes the class
+means, after which no linear probe has a signal to fit, and the
+directions it removes carry $89$--$1970$ times the average variance. By
+the same discipline, the null is bounded, not proven zero: the minimum
 detectable effect at $n{=}16$ rows is $\approx 0.13$. Two further
 honesty notes. \emph{Application is verified, not assumed}: an
 erasure no-op would produce exactly this null, so we point to three
