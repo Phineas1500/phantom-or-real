@@ -6798,3 +6798,17 @@ read until all eight shards are in.
 [LAUNCHED 2026-12-21 16:21 on Scholar from the snapshot of registration commit
 4d3e634: A0–A3 = jobs 507516, 507518, 507520, 507522; B0–B3 = 507517,
 507519, 507521, 507523. All pending at the time of this note.]
+
+[DELIVERY CHECK 2026-12-21 17:02, first 10 records of shard A0 (one or two
+rows per arm), hook telemetry only; no answers or scores were looked at.
+Every arm fires at every step and passes the 10% delivery gate (at most
+1.4% pooled over the positions set). One mismatch to carry into the read:
+at decode steps the `cm` arms move the residual much further than their
+control at the early layers (about 49% of its norm against 1% at L15, 7%
+against 1% at L30), because decode-step coordinates along the class-mean
+direction sit far from the last-prompt-token statistics. `ctl_cm` matches
+`cm` in the size of the shift, not in this clamp. So a loss under a `cm`
+arm beyond `ctl_cm` could be load rather than the direction. Item DL's
+class-mean clamp at the same site was free, which argues against that but
+does not exclude it. The primary and `ctl_p4` are both small at every layer
+(at most about 1%). No change to arms, gates or branches.]
