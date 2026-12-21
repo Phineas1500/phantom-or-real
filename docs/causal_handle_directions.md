@@ -6662,3 +6662,135 @@ Limits of the tail result, and post hoc descriptives (not registered).
   between the clamped ones can read the signal back from them.
 - Greedy decoding, 128 rows, one task, one model. Every reply runs to
   the 96-token cap, as at baseline.]
+
+### Item DR — does a better-penalized correctness probe steer? (registered 2026-12-21, before launch; no behavior seen)
+
+**Why.** 2611.20371 shows that weakly penalized probes settle on
+low-variance directions that decode well and do nothing when pushed. Our
+probes fit that description: the penalty sat at the edge of its grid
+(C = 0.01), C = 0.001 has the higher validation AUC at all five layers,
+and the item-D directions carry 0.03–0.18 of the average per-dimension
+variance (docs/probe_direction_variance_27b_property.json). The steering
+null on this model is also thin: the L45 probe direction on 8 rows, one
+greedy generation each, ±0.5 / ±1 SD
+(docs/raw_steering_27b_l45_property_decode_sweep.json) and ±2 SD at the
+prompt only. The paper cites that null as support. This item runs it
+properly, with the directions the objection asks for.
+
+**Pre-step (activations only, done;
+`scripts/stage2_probe_penalty_stacks.py` →
+docs/probe_penalty_erasers_27b_property.json, eraser sha256
+098835c9…b12021f5).** Item D's nine nullspace rounds repeated with every
+probe at C = 0.001 or 0.0001. Test AUC of round 1 → round 9, all heights:
+
+| | L15 | L30 | L40 | L45 | L53 |
+|---|---|---|---|---|---|
+| C = 0.001 | .80 → .79 | .86 → .86 | .90 → .90 | .91 → .91 | .91 → .91 |
+| C = 0.0001 | .79 → .78 | .84 → .83 | .88 → .89 | .90 → .90 | .88 → .89 |
+| variance removed by nine directions, C = 0.0001 | 0.5% | 0.4% | 0.4% | 0.4% | 0.2% |
+
+**So the deletion half of the original idea is dropped.** Removing nine
+directions leaves correctness as readable as before, and the edit is 0.02–0.5%
+of the residual norm. It would very likely come out free and would say
+nothing about need (2606.00926). Item DL already removed everything a
+probe of any penalty can use at the readout site, at no measurable cost.
+What the objection leaves open is steering.
+
+**Design.** `scripts/stage2_subspace_erasure.py`, unchanged, with a new
+eraser file. A rank-1 eraser whose bias has coordinate t along u sets that
+coordinate to t: x ← x − (u·x − t) u. That is the interchange
+2611.20371 scores probes with. Site: the last prompt position and every
+decode step (the `_tail` arms, free in item DL for plain clamps). Layers
+15/30/40/45/53 at once, each with its own direction. Gemma-3-27B, bf16,
+greedy, 96 tokens, Scholar 2 × A40.
+
+Directions, per layer, from the s1 train split:
+- `p4` — probe at C = 0.0001, round 1 (0.3–5.2 × average variance,
+  held-out AUC inside heights .70–.88).
+- `p3` — probe at C = 0.001, round 1 (highest validation AUC).
+- `cm` — class-mean difference averaged over heights 3 and 4, the
+  direction the probe approaches as the penalty grows (AUC .55–.76).
+- `ctl_p4` — probe at C = 0.0001 on labels shuffled inside height.
+- `ctl_cm` — a random direction, seed = layer.
+
+Dose unit: one gap, the correct-minus-incorrect difference along the
+direction inside a height (1.4–1.8 within-cell SD for `p4` at L30–53,
+0.7–1.0 for `cm`). `t1` sets the coordinate to the other class's mean.
+`t3` goes two gaps past it, three gaps in all. A control is set to its own
+mean on the pushed class plus the raw shift of the arm it controls.
+Average edit at `t3`: up to 0.8% of the residual norm for `p4`, up to
+5.9% for `cm`. Arms are named `erase_{up,down}_<direction>_<dose>_tail`;
+`up` pushes toward correct, `down` toward incorrect.
+Targets: `stage2_probe_penalty_stacks.py targets` →
+docs/probe_push_targets_27b_property.json, eraser sha256
+d7e932420be4c8c6a1d72df50a8d714eb1c63571b3987847de3bf70278fa55ed.
+
+Rows: item DL's 128, split by stage-1 outcome.
+- Set A, 64 incorrect rows, all pushed up: baseline, `up_p4_t1`,
+  **`up_p4_t3` (PRIMARY)**, `up_p3_t3`, `up_ctl_p4_t3`, `up_cm_t1`,
+  `up_cm_t3`, `up_ctl_cm_t3`.
+- Set B, 64 correct rows: baseline, `down_p4_t3`, `down_ctl_p4_t3`,
+  `down_cm_t3`, `down_ctl_cm_t3`, and `up_p4_t3` as a floor guard. Set A
+  starts near zero, so on its own it cannot tell a push that does nothing
+  from one that breaks the output.
+
+896 generations, 8 shards (A 4 × 128, B 4 × 96; rows and conditions in
+docs/probe_push_27b_property_jobs.json), about 2 h 25 and 1 h 50 each,
+17 h of two-GPU time at item DL's rate. No H100 credit.
+
+**Metric.** dP(strong) against the in-job baseline, row paired, row
+bootstrap (10k, seed 20260704), and paired contrasts against the control.
+
+**Gates.** All rows × conditions present and one registered eraser
+sha256. Delivery: pooled over the positions an arm sets, the coordinate's
+RMS distance from its target after the write is at most 10% of before, at
+every layer. Offline, with the harness's own hook on bf16 test rows, this
+is at most 6.1% for the probe directions and their control, and 0.3–4.2%
+for `cm` at L30–53. `cm` misses at L15 (17–19%), so for `cm` and `ctl_cm`
+the gate applies to L30–53 and L15 is reported.
+Baseline: strong scores match item DL's on at least 62 of 64 rows in each
+set. A failed gate on the primary, its control or the floor-guard arm is
+EXECUTION-INVALID. Floor: if `up_p4_t3` leaves set B below half its
+baseline accuracy, a primary that is not above baseline reads FLOOR.
+
+**55th registered prediction — PROBE-PUSH-DOES-NOT-REPAIR:** in
+set A, `up_p4_t3` is not both above baseline (dP CI > 0) and above
+`up_ctl_p4_t3` (paired CI > 0). My guess ≈ 85%. Branches:
+- REPAIRS — above both. Our steering null was an artifact of the probe we
+  picked. The first claim is rewritten: the readout is a lever once it is
+  fitted well, and "gauge, not lever" survives only for the old probe.
+- MOVES-LIKE-CONTROL — above baseline, not above the control.
+- INERT — CI includes zero and its upper end is below 0.10. The null
+  holds for a probe the objection does not cover, at n = 64.
+- UNRESOLVED — CI includes zero and the upper end is 0.10 or more.
+- HARMFUL — CI below zero. Set A can barely show this (about 5 of 64 rows
+  start correct); set B is the test.
+- FLOOR — the push breaks the output (gate above). Not read: it counts
+  neither for nor against the prediction. Same for EXECUTION-INVALID.
+MOVES-LIKE-CONTROL, INERT, UNRESOLVED and HARMFUL all confirm the
+prediction by the rule, but only INERT supports the sentence "steering
+along the readout does nothing"; UNRESOLVED would be reported as a null
+too wide to cite.
+The 0.10 line is about a third of the donor-free lever's +0.28 on failing
+rows (57 rows, sampled, at the concept token).
+
+Secondary, same rule without the floor guard, reported beside the
+primary: `up_cm_t3` against `up_ctl_cm_t3` (my guess of no repair ≈ 75%). In set B, an arm that loses
+more rows than its control (paired CI < 0) means the direction carries
+influence even if it cannot repair. `up_p3_t3`, `up_p4_t1` and `up_cm_t1`
+are descriptive.
+
+**Limits, recorded in advance.** Readout site only: pushes at prompt-body
+or concept tokens are not tested. Statistics come from the last prompt
+token and are applied at decode steps too, where item DL found class-mean
+coordinates up to 63 × larger, so at decode steps the arm is mostly a
+clamp. Two doses. Greedy, one task, one model. No positive control inside
+the run: the lever was measured in another harness. The rows are item
+DL's, whose baseline scores are known (0.078 on set A, 0.797 on set B).
+
+**Reader and launch.** `scripts/stage2_probe_push_pool.py --eraser-sha256
+d7e93242…`, tested before registration on 13 made-up outcomes covering
+every branch and gate. Launch through
+`scripts/stage2_leace_erasure_27b_property.sbatch` with `DL_CTX` = a
+snapshot of scripts/ and src/ at the registration commit. No outcome is
+read until all eight shards are in.
