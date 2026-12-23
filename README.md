@@ -8,12 +8,12 @@ behavioral/probing pipeline on depth-controlled ontology-reasoning tasks
 (InAbHyD; see `docs/BEHAVIORAL_DATA_PLAN.md`), grew into a pre-registered
 causal program on those tasks (34 verdicts, closed 2026-08-19), and then
 took the repair loop to natural text: WikiHop, HotpotQA, SQuAD,
-knowledge-conflict frames, and long table documents (54 registered
-directional predictions: 36 confirmed, 16 not, 1 intermediate, 1 not
-read; ≈ $211 / 181 H100 jobs plus 20 Scholar jobs).
+knowledge-conflict frames, and long table documents (55 registered
+directional predictions: 37 confirmed, 16 not, 1 intermediate, 1 not
+read; ≈ $211 / 181 H100 jobs plus 28 Scholar jobs).
 
-**Status (2026-12-05): all experiments are closed (last: item DL, the
-complete-erasure test of the first claim). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
+**Status (2026-12-23): all experiments are closed (last: item DR,
+steering along better-fitted correctness probes). The current milestone is the paper**: `paper/gauge_not_lever.tex` covers the InAbHyD program
 (through 2026-08-19); the natural-text, table, and neuron-decomposition
 results are not yet folded in.
 
@@ -68,6 +68,16 @@ survive is blind deployment, because knowing which answers are wrong
   the registered primary arm is a floor result; prompt-body tokens
   stay untouched in the readout-site arms; and a cost under about 5
   points is not excluded (the rival account reports 3.6).
+- **Pushing the gauge repairs nothing, with better-fitted probes too**
+  (item DR, 64 failing + 64 correct rows, greedy; 55th prediction,
+  confirmed). Item D's probes were weakly penalized, the kind
+  arXiv 2611.20371 shows can read well and steer nothing. Refit at a
+  100 × stronger penalty and pushed well past the mean of correct rows
+  at the readout site, they take 64 failing rows from 5 right to 7
+  (+0.031 [+0.000, +0.078]; shuffled-label control 4). Pushed toward
+  incorrect, they cost no more than the control. Scope: readout site
+  only; the exact interval on two gains in 64 ends at +0.108, so the
+  10-point bar is cleared narrowly.
 - **The lever is elsewhere**: a rank-8 channel at concept-mention tokens
   (L30) repairs held-out failures (+0.245) and passes the full
   specificity ladder — random subspaces null, matched noise destructive.

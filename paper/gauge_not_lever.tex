@@ -426,7 +426,22 @@ each at most $0.01$. The probes' penalty,
 chosen on validation AUC, sat at the strong end of our grid
 ($C{=}0.01$), and one ten times stronger scores higher at every layer on
 directions with $3$--$8$ times the variance (cosine $0.82$--$0.88$ to
-ours). We have not erased or steered along those. The complete erasure
+ours). We therefore refit the probes at that penalty and at one ten times
+stronger again. Nullspace projection at either leaves a refit probe where
+it was, so a second deletion could not inform; we steered instead,
+registered in advance. On $64$ rows the model fails, the coordinate along
+the $C{=}0.0001$ probe direction was set, at the last prompt token and
+every generated token of all five layers, two class gaps past the mean of
+correct rows. Correct answers went from $5$ to $7$ ($\Delta P = +0.031$
+$[0.000, +0.078]$), against $4$ for a probe fit to labels shuffled within
+height and moved by the same shift (paired contrast $+0.047$
+$[-0.016, +0.125]$). The $C{=}0.001$ probe and the class-mean difference
+also reach $7$ ($[-0.031, +0.094]$ and $[-0.047, +0.109]$). Pushed the
+other way on $64$ rows from the correct stratum, neither the
+$C{=}0.0001$ probe nor the class-mean difference costs more than its
+control, at a site where a random direction moved as far as the class
+means costs $0.344$. The null is bounded, not zero: the exact interval on
+two gains in $64$ ends at $+0.108$. The complete erasure
 reported below does not depend on the penalty: it equalizes the class
 means, after which no linear probe has a signal to fit, and the
 directions it removes carry $89$--$1970$ times the average variance. By
@@ -478,7 +493,7 @@ them brings the refit inside each height to chance ($0.45$--$0.54$).
 So the two results are not yet in conflict. Ours shows that
 the directions a probe reads can be removed at no cost while
 matched-rank random stacks destroy: no direction a probe in our battery
-reads is load-bearing, which is why months of steering those
+reads is load-bearing, which is why steering those
 directions, by us \citep[replicating]{detection2026,
 epiphenomenal2026}, repaired nothing. It does not show that the model
 can do without the information. That is the limit

@@ -6812,3 +6812,61 @@ arm beyond `ctl_cm` could be load rather than the direction. Item DL's
 class-mean clamp at the same site was free, which argues against that but
 does not exclude it. The primary and `ctl_p4` are both small at every layer
 (at most about 1%). No change to arms, gates or branches.]
+
+[LANDED 2026-12-22 16:57 (last shard), READ 2026-12-23 with the reader as
+registered (docs/probe_push_27b_property_pooled.json). Three jobs started
+after Scholar's maintenance of Dec 22; no shard failed. All gates pass:
+896 records, one eraser sha256, baseline equal to item DL's on 64 of 64
+rows in both sets, worst pooled delivery 1.7%, floor guard clear (set B
+0.734 under the primary push, baseline 0.797).
+
+**Branch INERT; 55th prediction CONFIRMED.** Tally 55: 37 confirmed, 16
+not, 1 intermediate, 1 not read.
+
+| set A: 64 failing rows, pushed toward correct | right | dP [95% CI] |
+|---|---|---|
+| baseline | 5 | |
+| **up_p4_t3 (primary)** | 7 | +0.031 [+0.000, +0.078] |
+| up_ctl_p4_t3 (shuffled labels) | 4 | −0.016 [−0.062, +0.031] |
+| up_p4_t1 | 5 | +0.000 [−0.062, +0.062] |
+| up_p3_t3 | 7 | +0.031 [−0.031, +0.094] |
+| up_cm_t1 | 6 | +0.016 [−0.062, +0.094] |
+| up_cm_t3 | 7 | +0.031 [−0.047, +0.109] |
+| up_ctl_cm_t3 (random direction) | 4 | −0.016 [−0.078, +0.047] |
+
+| set B: 64 rows answered correctly at stage 1 | right | dP [95% CI] |
+|---|---|---|
+| baseline | 51 | |
+| up_p4_t3 (floor guard) | 47 | −0.062 [−0.156, +0.031] |
+| down_p4_t3 | 50 | −0.016 [−0.078, +0.031] |
+| down_ctl_p4_t3 | 46 | −0.078 [−0.172, +0.000] |
+| down_cm_t3 | 36 | −0.234 [−0.359, −0.125] |
+| down_ctl_cm_t3 | 29 | −0.344 [−0.469, −0.219] |
+
+Contrasts: up_p4_t3 − control +0.047 [−0.016, +0.125]; up_cm_t3 − control
++0.047 [−0.031, +0.125] (secondary: UNRESOLVED, upper end 0.109);
+down_p4_t3 − control +0.062 [−0.047, +0.172]; down_cm_t3 − control +0.109
+[−0.047, +0.266]. Neither downward push costs more than its control, so
+influence is not shown for either direction.
+
+Reading. Better-penalized probes do not steer at the site where they
+read. The null no longer rests on 8 rows or on the weakly penalized
+probe that 2611.20371 warns about.
+
+Limits of the reading. (1) The registered bar is cleared narrowly: the
+bootstrap interval ends at +0.078, but the exact binomial interval for
+two gains in 64 rows ends at +0.108. "No gain of 10 points or more" holds
+by the registered rule, not with room to spare. (2) All three upward t3
+pushes sit two rows above baseline and their controls one below. The
+three share rows and controls, no interval excludes zero, and it is not
+evidence of an effect; it is where a larger sample would look. (3) The
+readout site only, as registered. (4) Two fixed penalties; 2611.20371
+picks the penalty on intervention loss, which was not tried.
+
+Post hoc, descriptive. The primary push changes the text of 98% of set A
+replies, so the null is not a push the model ignored. On set B the same
+push toward correct loses 4 rows net, and weak correctness falls (−0.125
+[−0.219, −0.047]). `down_p4_t3` moved decode-step activations less than
+its control (0.1–0.2% of the residual norm against 0.2–1.2%), so its null
+is the weaker one. The load concern noted before the read went the other
+way: `cm` made the larger edit at L15 and cost less than its control.]

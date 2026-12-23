@@ -92,7 +92,8 @@ sections; add new sources here FIRST, then cite.
   intervention; ridge with the penalty picked on intervention loss lands
   near the DAS direction. Theory covers regression probes on continuous
   targets, one LLM (Llama-2-7B). Applies to item D's probes (see
-  docs/probe_direction_variance_27b_property.json). Bib key
+  docs/probe_direction_variance_27b_property.json); answered for steering
+  by item DR (probes at C = 0.001 and 0.0001 do not repair). Bib key
   `linearliars2026`; cited in §4 block 3 and §erasure. [arXiv HTML
   2026-12-21, cited claims checked]
 - **2507.08802** — causal-abstraction vacuity (NeurIPS'25 spotlight) →

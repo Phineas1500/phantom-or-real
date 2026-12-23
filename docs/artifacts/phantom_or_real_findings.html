@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Phantom or Real?</title>
+<meta name="claude:search" content="A plain-language summary of a research project on whether a language model's readable signal of being right or wrong controls its answers. Four parts with bar charts: logic puzzles, real-text questions, long tables, and which parts of the network write the fix. Also: gauge not lever, probe and steering explainer.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -194,7 +195,7 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
 <main>
 
 <header class="col">
-  <p class="eyebrow">Research summary · as of December 5, 2026</p>
+  <p class="eyebrow">Research summary · as of December 23, 2026</p>
   <h1>Phantom or Real?</h1>
   <p class="lede">A language model's insides predict whether it is about to answer correctly. We spent the year asking whether that signal does anything, and what actually decides the answer.</p>
   <div class="answer">
@@ -258,6 +259,16 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
     <figure>
       <div class="chart"><svg viewBox="0 0 620 194" role="img" aria-label="bar chart"><line class="grid" x1="281.2" x2="281.2" y1="22" y2="188"/><text class="tick" x="281.2" y="14" text-anchor="middle">−0.40</text><line class="grid" x1="363.7" x2="363.7" y1="22" y2="188"/><text class="tick" x="363.7" y="14" text-anchor="middle">−0.20</text><line class="zero" x1="446.2" x2="446.2" y1="22" y2="188"/><text class="tick" x="446.2" y="14" text-anchor="middle">0</text><line class="grid" x1="528.7" x2="528.7" y1="22" y2="188"/><text class="tick" x="528.7" y="14" text-anchor="middle">+0.20</text><text class="lab" x="0" y="47">Readout spot: erase the signal</text><path class="ci" d="M423.5 44H468.9M423.5 39V49M468.9 39V49"/><text x="474.9" y="48">0.00</text><text class="lab" x="0" y="77">Readout spot: and puzzle size</text><rect class="b-gauge" x="442.9" y="67" width="3.3" height="14" rx="1.5"/><path class="ci" d="M420.6 74H462.3M420.6 69V79M462.3 69V79"/><text x="468.3" y="78">−0.01</text><text class="lab" x="0" y="107">Readout spot: 7 largest directions</text><rect class="b-neg" x="388.0" y="97" width="58.2" height="14" rx="1.5"/><path class="ci" d="M352.6 104H423.5M352.6 99V109M423.5 99V109"/><text x="452.2" y="108">−0.14</text><text class="lab" x="0" y="137">Every word: erase the signal</text><rect class="b-gauge" x="294.8" y="127" width="151.4" height="14" rx="1.5"/><path class="ci" d="M259.3 134H330.3M259.3 129V139M330.3 129V139"/><text x="452.2" y="138">−0.37</text><text class="lab" x="0" y="167">Every word: shuffled look-alike</text><rect class="b-neg" x="265.5" y="157" width="180.7" height="14" rx="1.5"/><path class="ci" d="M230.5 164H301.0M230.5 159V169M301.0 159V169"/><text x="452.2" y="168">−0.44</text></svg></div>
       <figcaption>Change in the share of correct answers on 128 puzzles after removing everything a fresh probe could read about correctness, Gemma 3 27B. Whiskers are 95% intervals. The similar paper's cost (3.6 points) sits inside the interval at the readout spot, so the two results still do not conflict.</figcaption>
+    </figure>
+
+    <div class="finding">
+      <h3>Pushing a better-fitted gauge doesn't fix answers either <span class="num">5 → 7 of 64</span></h3>
+      <p>A November paper raised a fair objection: a probe can be fitted in a way that makes it read well and do nothing when pushed. Ours were open to that, and our own pushing test on this model had covered only 8 puzzles. So we refitted the probes with settings 10 and 100 times stricter and tried again on 64 puzzles the model gets wrong, setting its state well past the point where the probe reads "correct". Right answers went from 5 to 7. A look-alike probe trained on shuffled labels, pushed just as far, gave 4.</p>
+      <p>Pushing toward "wrong" on 64 puzzles it usually gets right cost no more than the look-alikes did. The spot does respond to pushes: a random direction took those puzzles from 51 right to 29. With 64 puzzles, a gain of up to about ten points can't be ruled out, and we pushed only where the probe reads.</p>
+    </div>
+    <figure>
+      <div class="chart"><svg viewBox="0 0 620 282" role="img" aria-label="bar chart"><line class="grid" x1="281.2" x2="281.2" y1="22" y2="276"/><text class="tick" x="281.2" y="14" text-anchor="middle">−0.40</text><line class="grid" x1="363.7" x2="363.7" y1="22" y2="276"/><text class="tick" x="363.7" y="14" text-anchor="middle">−0.20</text><line class="zero" x1="446.2" x2="446.2" y1="22" y2="276"/><text class="tick" x="446.2" y="14" text-anchor="middle">0</text><line class="grid" x1="528.7" x2="528.7" y1="22" y2="276"/><text class="tick" x="528.7" y="14" text-anchor="middle">+0.20</text><text class="lab" x="0" y="47">Wrong answers: better probe</text><rect class="b-gauge" x="446.2" y="37" width="12.9" height="14" rx="1.5"/><path class="ci" d="M446.2 44H478.4M446.2 39V49M478.4 39V49"/><text x="484.4" y="48">+0.03</text><text class="lab" x="0" y="77">Wrong answers: shuffled look-alike</text><rect class="b-neg" x="439.8" y="67" width="6.4" height="14" rx="1.5"/><path class="ci" d="M420.4 74H459.1M420.4 69V79M459.1 69V79"/><text x="465.1" y="78">−0.02</text><text class="lab" x="0" y="107">Wrong answers: average difference</text><rect class="b-gauge" x="446.2" y="97" width="12.9" height="14" rx="1.5"/><path class="ci" d="M426.9 104H491.3M426.9 99V109M491.3 99V109"/><text x="497.3" y="108">+0.03</text><text class="lab" x="0" y="137">Wrong answers: random direction</text><rect class="b-neg" x="439.8" y="127" width="6.4" height="14" rx="1.5"/><path class="ci" d="M414.0 134H465.5M414.0 129V139M465.5 129V139"/><text x="471.5" y="138">−0.02</text><text class="lab" x="0" y="173">Right answers: better probe</text><rect class="b-gauge" x="439.8" y="163" width="6.4" height="14" rx="1.5"/><path class="ci" d="M414.0 170H459.1M414.0 165V175M459.1 165V175"/><text x="465.1" y="174">−0.02</text><text class="lab" x="0" y="203">Right answers: shuffled look-alike</text><rect class="b-neg" x="414.0" y="193" width="32.2" height="14" rx="1.5"/><path class="ci" d="M375.3 200H446.2M375.3 195V205M446.2 195V205"/><text x="452.2" y="204">−0.08</text><text class="lab" x="0" y="233">Right answers: average difference</text><rect class="b-gauge" x="349.5" y="223" width="96.7" height="14" rx="1.5"/><path class="ci" d="M298.0 230H394.6M298.0 225V235M394.6 225V235"/><text x="452.2" y="234">−0.23</text><text class="lab" x="0" y="263">Right answers: random direction</text><rect class="b-neg" x="304.4" y="253" width="141.8" height="14" rx="1.5"/><path class="ci" d="M252.8 260H356.0M252.8 255V265M356.0 255V265"/><text x="452.2" y="264">−0.34</text></svg></div>
+      <figcaption>Change in the share of correct answers after each push, Gemma 3 27B. Wrong answers were pushed toward "correct", right answers toward "wrong", 64 puzzles each. Whiskers are 95% intervals.</figcaption>
     </figure>
 
     <div class="finding">
@@ -519,21 +530,21 @@ footer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--ru
 <section class="stack-lg" aria-labelledby="mean-h">
   <h2 id="mean-h" class="col">What it adds up to</h2>
   <div class="takeaways">
-    <div class="tg"><h3>The gauge is real and idle</h3><p>Models carry an accurate prediction of their own success. It is a readout. Removing the directions that read it doesn't affect the answer, and pushing on them doesn't fix the answer.</p></div>
+    <div class="tg"><h3>The gauge is real and idle</h3><p>Models carry an accurate prediction of their own success. It is a readout. Removing the directions that read it doesn't affect the answer, and pushing on them doesn't fix the answer, even with better-fitted probes.</p></div>
     <div class="tl"><h3>The lever is real and small</h3><p>What the model commits to is decided by a compact variable that attention heads write and read. A single fixed vector controls it across puzzles, three reading tasks and two models.</p></div>
     <div class="tn"><h3>Aim is the open problem</h3><p>The fix works when someone knows the answer is wrong and where to write. Without that, the gains are a few points, and a plain prompt instruction or an existing decoding method matches them.</p></div>
   </div>
 </section>
 
 <section class="part" aria-labelledby="where-h">
-  <div class="rail"><span class="pn">Now</span><span class="when">December 5</span></div>
+  <div class="rail"><span class="pn">Now</span><span class="when">December 23</span></div>
   <div class="stack-lg col">
     <h2 id="where-h">Where the project stands</h2>
     <div class="tally">
-      <div><span class="big">54</span><span class="cap">registered predictions since the loop work began</span></div>
-      <div><span class="big l">36</span><span class="cap">confirmed</span></div>
+      <div><span class="big">55</span><span class="cap">registered predictions since the loop work began</span></div>
+      <div><span class="big l">37</span><span class="cap">confirmed</span></div>
       <div><span class="big" style="color: var(--neg)">16</span><span class="cap">not confirmed</span></div>
-      <div><span class="big">201</span><span class="cap">GPU jobs, about $211</span></div>
+      <div><span class="big">209</span><span class="cap">GPU jobs, about $211</span></div>
     </div>
     <p>One more prediction came out intermediate and one was never read because its gate ruled it out. The predictions that failed cluster in a few places: picking branches with a probe, running blind without harming correct answers, detecting failures from the hidden state, steering in long tables, aiming without labels, explaining Gemma's lever with neurons, and repairing by attention alone.</p>
     <div class="stack">
